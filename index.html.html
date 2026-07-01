@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPC Logística v3</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#C8952A;--gold-dark:#8A6218;
+  --black:#0E0D0B;--surface:#181610;--surface2:#201E16;--surface3:#28261C;
+  --border:rgba(200,149,42,0.15);--border2:rgba(200,149,42,0.32);
+  --text:#F0E8D5;--text2:#A89878;--text3:#6B5E45;
+  --green:#4CAF79;--green-bg:rgba(76,175,121,0.12);
+  --red:#E05252;--red-bg:rgba(224,82,82,0.12);
+  --amber:#E8A030;--amber-bg:rgba(232,160,48,0.12);
+  --blue:#5B9BD5;--blue-bg:rgba(91,155,213,0.12);
+  --r:6px;--rl:10px;
+  --font:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--black);color:var(--text);min-height:100vh;font-size:14px;}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:var(--black);display:flex;align-items:center;justify-content:center;z-index:999;}
+.login-box{background:var(--surface);border:.5px solid var(--border2);border-radius:var(--rl);padding:40px;width:340px;}
+.login-logo{font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px;}
+.login-title{font-size:22px;font-weight:600;margin-bottom:3px;}
+.login-sub{font-size:12px;color:var(--text3);margin-bottom:26px;}
+.sep-line{height:.5px;background:var(--border);margin:18px 0;}
+.user-btn{display:flex;align-items:center;gap:12px;width:100%;padding:11px 15px;background:var(--surface2);border:.5px solid var(--border);border-radius:var(--r);cursor:pointer;margin-bottom:8px;transition:all .15s;}
+.user-btn:hover{border-color:var(--gold);background:var(--surface3);}
+.u-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;flex-shrink:0;}
+.av-gold{background:rgba(200,149,42,.2);color:var(--gold);}
+.av-blue{background:var(--blue-bg);color:var(--blue);}
+.av-green{background:var(--green-bg);color:var(--green);}
+.u-name{font-size:13px;font-weight:500;}
+.u-role{font-size:11px;color:var(--text3);}
+
+/* LAYOUT */
+.app{display:flex;min-height:100vh;}
+.sidebar{width:224px;background:var(--surface);border-right:.5px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+.main{margin-left:224px;flex:1;}
+
+/* SIDEBAR */
+.sb-header{padding:16px 15px 13px;border-bottom:.5px solid var(--border);}
+.sb-logo{font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px;}
+.sb-name{font-size:13px;font-weight:600;line-height:1.25;}
+.user-pill{display:flex;align-items:center;gap:8px;padding:7px 9px;background:var(--surface2);border-radius:var(--r);margin-top:9px;cursor:pointer;border:.5px solid var(--border);}
+.user-pill:hover{border-color:var(--border2);}
+.pill-av{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;}
+.pill-name{font-size:12px;color:var(--text2);flex:1;}
+.pill-out{font-size:10px;color:var(--text3);}
+.sb-nav{padding:9px 7px;flex:1;overflow-y:auto;}
+.nav-sec{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;padding:7px 8px 3px;margin-top:5px;}
+.nav-item{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;border-radius:var(--r);cursor:pointer;color:var(--text2);font-size:13px;margin-bottom:1px;transition:all .15s;border:.5px solid transparent;}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:var(--surface3);color:var(--gold);border-color:var(--border);}
+.nav-left{display:flex;align-items:center;gap:8px;}
+.nav-icon{font-size:13px;width:15px;text-align:center;}
+.nbadge{background:var(--red);color:#fff;font-size:10px;font-weight:600;padding:1px 5px;border-radius:20px;min-width:17px;text-align:center;}
+.nbadge-am{background:var(--amber);}
+.sb-foot{padding:9px 13px;border-top:.5px solid var(--border);}
+.date-disp{font-family:var(--mono);font-size:10px;color:var(--text3);}
+
+/* TOPBAR */
+.topbar{background:var(--surface);border-bottom:.5px solid var(--border);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.pg-title{font-size:15px;font-weight:600;}
+.pg-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+.tb-actions{display:flex;gap:7px;align-items:center;}
+
+/* CONTENT */
+.content{padding:18px 20px;}
+
+/* METRICS */
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+.m-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--rl);padding:13px;}
+.m-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;}
+.m-val{font-family:var(--mono);font-size:23px;font-weight:500;line-height:1;}
+.m-val.gold{color:var(--gold);}.m-val.green{color:var(--green);}.m-val.red{color:var(--red);}.m-val.amber{color:var(--amber);}
+.m-sub{font-size:11px;color:var(--text3);margin-top:4px;}
+
+/* PANELS */
+.panel{background:var(--surface);border:.5px solid var(--border);border-radius:var(--rl);margin-bottom:13px;}
+.panel-hdr{padding:11px 15px;border-bottom:.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.panel-title{font-size:13px;font-weight:600;}
+.panel-body{padding:15px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--r);border:.5px solid var(--border2);background:transparent;font-family:var(--font);font-size:12px;font-weight:500;cursor:pointer;color:var(--text2);transition:all .15s;}
+.btn:hover{background:var(--surface3);color:var(--text);}
+.btn:disabled{opacity:.35;cursor:not-allowed;}
+.btn-primary{background:var(--gold);color:var(--black);border-color:var(--gold);font-weight:600;}
+.btn-primary:hover{background:var(--gold-dark);border-color:var(--gold-dark);color:var(--text);}
+.btn-green{background:var(--green-bg);color:var(--green);border-color:rgba(76,175,121,.3);}
+.btn-red{background:var(--red-bg);color:var(--red);border-color:rgba(224,82,82,.3);}
+.btn-blue{background:var(--blue-bg);color:var(--blue);border-color:rgba(91,155,213,.3);}
+.btn-amber{background:var(--amber-bg);color:var(--amber);border-color:rgba(232,160,48,.3);}
+.btn-sm{padding:3px 8px;font-size:11px;}
+.btn-xs{padding:2px 6px;font-size:10px;}
+/* Solo lectura: ocultar botones de edición para Gerente */
+body.readonly .btn-edit-only{display:none!important;}
+body.readonly .row-edit-btn{display:none!important;}
+
+/* FORMS */
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;}
+.fi,.fs{background:var(--surface2);border:.5px solid var(--border);border-radius:var(--r);padding:7px 10px;font-family:var(--font);font-size:13px;color:var(--text);outline:none;width:100%;transition:border-color .15s;}
+.fi:focus,.fs:focus{border-color:var(--gold);}
+.fi.err{border-color:var(--red);}
+.fs option{background:var(--surface2);}
+.fi-sm{padding:5px 8px;font-size:12px;}
+
+/* TABLES */
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;padding:7px 10px;text-align:left;border-bottom:.5px solid var(--border);background:var(--surface2);}
+td{padding:8px 10px;border-bottom:.5px solid var(--border);color:var(--text);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.015);}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap;}
+.bg-green{background:var(--green-bg);color:var(--green);}
+.bg-red{background:var(--red-bg);color:var(--red);}
+.bg-amber{background:var(--amber-bg);color:var(--amber);}
+.bg-blue{background:var(--blue-bg);color:var(--blue);}
+.bg-gray{background:rgba(255,255,255,.06);color:var(--text3);}
+
+/* TABS */
+.tabs{display:flex;border-bottom:.5px solid var(--border);margin-bottom:16px;}
+.tab{padding:8px 15px;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-.5px;transition:all .15s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+/* LOTE CARD */
+.lote-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--rl);margin-bottom:8px;overflow:hidden;transition:border-color .15s;}
+.lote-card:hover{border-color:var(--border2);}
+.lote-card.expanded{border-color:var(--gold);}
+.lc-hdr{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;cursor:pointer;}
+.lc-arrow{font-size:10px;color:var(--text3);transition:transform .2s;margin-left:6px;}
+.lote-card.expanded .lc-arrow{transform:rotate(180deg);}
+.lc-body{border-top:.5px solid var(--border);padding:12px 15px;display:none;}
+.lote-card.expanded .lc-body{display:block;}
+
+/* MODAL */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.74);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s;}
+.mo.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:.5px solid var(--border2);border-radius:var(--rl);width:640px;max-width:96vw;max-height:92vh;overflow-y:auto;display:flex;flex-direction:column;}
+.modal-lg{width:780px;}
+.modal-xl{width:900px;}
+.mo-hdr{padding:14px 17px;border-bottom:.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:2;}
+.mo-title{font-size:14px;font-weight:600;}
+.mo-close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:17px;}
+.mo-body{padding:17px;flex:1;}
+.mo-foot{padding:11px 17px;border-top:.5px solid var(--border);display:flex;justify-content:flex-end;gap:7px;position:sticky;bottom:0;background:var(--surface);}
+
+/* ITEM ROWS in factura modal */
+.item-row{display:grid;grid-template-columns:1fr 60px 90px 26px;gap:6px;margin-bottom:6px;align-items:center;}
+.item-row-hdr{display:grid;grid-template-columns:1fr 60px 90px 26px;gap:6px;margin-bottom:4px;}
+
+/* ALERTS */
+.alert{padding:8px 12px;border-radius:var(--r);font-size:13px;margin-bottom:9px;}
+.al-red{background:var(--red-bg);border:.5px solid rgba(224,82,82,.3);color:var(--red);}
+.al-amber{background:var(--amber-bg);border:.5px solid rgba(232,160,48,.3);color:var(--amber);}
+.al-green{background:var(--green-bg);border:.5px solid rgba(76,175,121,.3);color:var(--green);}
+.al-blue{background:var(--blue-bg);border:.5px solid rgba(91,155,213,.3);color:var(--blue);}
+
+/* MISC */
+.sep{height:.5px;background:var(--border);margin:13px 0;}
+.chip{display:inline-block;padding:2px 7px;border-radius:20px;font-size:11px;background:var(--surface3);border:.5px solid var(--border);color:var(--text2);}
+.empty{text-align:center;padding:32px 20px;color:var(--text3);font-size:13px;}
+.page{display:none;}.page.active{display:block;}
+.cb-row{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:var(--r);cursor:pointer;border:.5px solid transparent;transition:all .14s;}
+.cb-row:hover{background:var(--surface2);}
+.cb-row.sel{background:rgba(200,149,42,.06);border-color:var(--border);}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--surface3);border:.5px solid var(--border2);border-radius:var(--rl);padding:10px 15px;font-size:13px;z-index:999;transform:translateY(50px);opacity:0;transition:all .22s;max-width:300px;}
+#toast.show{transform:translateY(0);opacity:1;}
+#toast.ok{border-color:rgba(76,175,121,.5);color:var(--green);}
+#toast.err{border-color:rgba(224,82,82,.5);color:var(--red);}
+#toast.warn{border-color:rgba(232,160,48,.5);color:var(--amber);}
+
+@media print{.sidebar,.topbar,.no-print{display:none!important;}.main{margin-left:0;}body{background:#fff;color:#000;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">CPC · Sistema Logístico</div>
+    <div class="login-title">Cervecería Punta Cana</div>
+    <div class="login-sub">Selecciona tu usuario</div>
+    <div class="sep-line"></div>
+    <div id="user-list"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL: FACTURA (crear / editar) — multi-ítem
+══════════════════════════════════════════════ -->
+<div class="mo" id="moFactura">
+  <div class="modal modal-lg">
+    <div class="mo-hdr">
+      <span class="mo-title" id="moFactura-title">Nueva factura</span>
+      <button class="mo-close" onclick="closeModal('moFactura')">✕</button>
+    </div>
+    <div class="mo-body">
+      <!-- Cabecera de la factura -->
+      <div style="display:grid;grid-template-columns:130px 1fr 110px 100px;gap:10px;margin-bottom:14px;">
+        <div class="fg">
+          <label class="fl"># Factura *</label>
+          <input class="fi" id="f_num" placeholder="23400" oninput="validarNumFact()">
+          <span id="f_num_err" style="font-size:10px;color:var(--red);display:none;">Ya existe</span>
+        </div>
+        <div class="fg">
+          <label class="fl">Cliente *</label>
+          <input class="fi" id="f_cliente" placeholder="Nombre del cliente o empresa">
+        </div>
+        <div class="fg">
+          <label class="fl">Forma de pago *</label>
+          <select class="fs" id="f_pago">
+            <option>CONTADO</option><option>CREDITO</option><option>A CONSIGNACION</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="fl">Zona / Ruta</label>
+          <input class="fi" id="f_zona" placeholder="Bávaro">
+        </div>
+      </div>
+      <div class="sep"></div>
+      <!-- Ítems -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;">Ítems de la factura</span>
+        <button class="btn btn-sm btn-blue" onclick="addItemRow()">+ Agregar ítem</button>
+      </div>
+      <div class="item-row-hdr">
+        <span class="fl" style="padding-left:2px;">Producto</span>
+        <span class="fl">Cantidad</span>
+        <span class="fl">Monto RD$</span>
+        <span></span>
+      </div>
+      <div id="items-container"></div>
+      <div style="margin-top:6px;text-align:right;font-size:12px;color:var(--text3);">
+        Total: <span id="f_total" style="font-family:var(--mono);color:var(--green);">RD$0</span>
+      </div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn" onclick="closeModal('moFactura')">Cancelar</button>
+      <button class="btn btn-primary" id="btn-guardar-factura" onclick="guardarFactura()">Guardar factura</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL: NUEVO LOTE desde pendientes
+══════════════════════════════════════════════ -->
+<div class="mo" id="moLote">
+  <div class="modal modal-lg">
+    <div class="mo-hdr">
+      <span class="mo-title">Crear lote de despacho</span>
+      <button class="mo-close" onclick="closeModal('moLote')">✕</button>
+    </div>
+    <div class="mo-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;">
+        <div class="fg"><label class="fl">Número de lote</label><input class="fi" id="nl_num" type="number"></div>
+        <div class="fg"><label class="fl">Fecha</label><input class="fi" id="nl_fecha" type="date"></div>
+        <div class="fg"><label class="fl">Vehículo (Ficha)</label>
+          <select class="fs" id="nl_veh">
+            <option>Ficha 001</option>
+            <option>Ficha 002</option>
+            <option>Ficha 003</option>
+            <option>Ficha 013</option>
+            <option>Ficha 016</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Chofer *</label>
+          <select class="fs" id="nl_chofer"><option value="">Seleccionar...</option><option>Miguel Almonte</option><option>Ismael Sanchez</option><option>Jose Corniel</option><option>Nicolas Narciso</option></select>
+        </div>
+        <div class="fg"><label class="fl">Ayudante</label>
+          <select class="fs" id="nl_ayud"><option value="">—</option><option>Wilmin</option><option>Geraldo</option><option>Hanser</option><option>Reynaldo</option><option>Johan</option></select>
+        </div>
+        <div class="fg"><label class="fl">Ruta</label><input class="fi" id="nl_ruta" placeholder="/01-03/PC"></div>
+      </div>
+      <div class="sep"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;">Facturas incluidas</span>
+        <span id="nl_count" style="font-size:12px;color:var(--gold);">0 facturas · 0 ítems</span>
+      </div>
+      <div id="nl_preview" style="max-height:300px;overflow-y:auto;border:.5px solid var(--border);border-radius:var(--r);"></div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn" onclick="closeModal('moLote')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarLote()">Confirmar y despachar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL: ENTREGA PARCIAL
+══════════════════════════════════════════════ -->
+<div class="mo" id="moParcial">
+  <div class="modal modal-lg">
+    <div class="mo-hdr">
+      <span class="mo-title" id="parcial-title">Entrega parcial</span>
+      <button class="mo-close" onclick="closeModal('moParcial')">✕</button>
+    </div>
+    <div class="mo-body">
+      <div class="alert al-blue" style="margin-bottom:12px;">Marca las facturas que SÍ fueron entregadas. Las no marcadas regresarán a pendientes.</div>
+      <div id="parcial-list"></div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn" onclick="closeModal('moParcial')">Cancelar</button>
+      <button class="btn btn-amber" onclick="confirmarParcial()">Confirmar entrega parcial</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL: TRANSFERIR A COBROS
+══════════════════════════════════════════════ -->
+<div class="mo" id="moCobros">
+  <div class="modal">
+    <div class="mo-hdr"><span class="mo-title">Transferir a cobros</span><button class="mo-close" onclick="closeModal('moCobros')">✕</button></div>
+    <div class="mo-body">
+      <div id="cobros-list"></div>
+      <div class="sep"></div>
+      <div class="fg"><label class="fl">Recibido por (cobros) *</label><input class="fi" id="cobros-receptor" placeholder="Nombre de quien recibe en cobros"></div>
+      <div class="fg" style="margin-top:9px;"><label class="fl">Observación</label><input class="fi" id="cobros-obs" placeholder="Opcional"></div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn" onclick="closeModal('moCobros')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarCobros()">Confirmar transferencia</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL: INCIDENCIA
+══════════════════════════════════════════════ -->
+<div class="mo" id="moInc">
+  <div class="modal">
+    <div class="mo-hdr"><span class="mo-title">Registrar incidencia</span><button class="mo-close" onclick="closeModal('moInc')">✕</button></div>
+    <div class="mo-body">
+      <div style="display:grid;gap:10px;">
+        <div class="fg"><label class="fl">Tipo</label>
+          <select class="fs" id="inc-tipo"><option>Faltante de mercancía</option><option>Factura no entregada — cliente ausente</option><option>Factura rechazada por cliente</option><option>Discrepancia en cobro</option><option>Daño en producto</option><option>Otro</option></select>
+        </div>
+        <div class="fg"><label class="fl">Lote relacionado</label><input class="fi" id="inc-lote" placeholder="# lote"></div>
+        <div class="fg"><label class="fl">Cliente / Factura</label><input class="fi" id="inc-cli" placeholder="Nombre o # factura"></div>
+        <div class="fg"><label class="fl">Descripción *</label><input class="fi" id="inc-desc" placeholder="Detalle de la incidencia"></div>
+        <div class="fg"><label class="fl">Repartidor</label>
+          <select class="fs" id="inc-rep"><option value="">—</option><option>Miguel Almonte</option><option>Ismael Sanchez</option><option>Jose Corniel</option><option>Nicolas Narciso</option><option>Wilmin</option><option>Geraldo</option><option>Hanser</option><option>Reynaldo</option><option>Johan</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn" onclick="closeModal('moInc')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarIncidencia()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL: ESTADO FACTURA AL CONTADO
+══════════════════════════════════════════════ -->
+<div class="mo" id="moEstadoContado">
+  <div class="modal" style="width:520px;">
+    <div class="mo-hdr">
+      <span class="mo-title" id="mec-title">Estado factura al contado</span>
+      <button class="mo-close" onclick="closeModal('moEstadoContado')">✕</button>
+    </div>
+    <div class="mo-body">
+      <div id="mec-info" style="background:var(--surface2);border-radius:var(--r);padding:10px 12px;margin-bottom:14px;font-size:13px;"></div>
+      <div class="fg" style="margin-bottom:12px;">
+        <label class="fl">Estado de la entrega *</label>
+        <select class="fs" id="mec-estado" onchange="toggleMecResponsable()">
+          <option value="entregada_conforme">Entregada conforme</option>
+          <option value="no_entregada">No entregada</option>
+          <option value="pendiente_saldo">Entregada / Pendiente de saldo</option>
+        </select>
+      </div>
+      <div id="mec-responsable-wrap" style="display:none;">
+        <div class="sep" style="margin:10px 0;"></div>
+        <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;">Responsable del cobro</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div class="fg">
+            <label class="fl">Asignar a *</label>
+            <input class="fi" id="mec-responsable" placeholder="Nombre del vendedor o responsable">
+          </div>
+          <div class="fg">
+            <label class="fl">Monto pendiente RD$</label>
+            <input class="fi" id="mec-monto-pend" type="number" placeholder="0">
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl">Observación / Compromiso de pago</label>
+          <input class="fi" id="mec-obs" placeholder="Ej: Cliente pagará el martes 04/06">
+        </div>
+      </div>
+      <div id="mec-pago-wrap" style="display:none;margin-top:12px;">
+        <div class="sep" style="margin:10px 0;"></div>
+        <div style="font-size:11px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;">Registrar pago</div>
+        <div id="mec-pago-info" style="font-size:12px;color:var(--text2);margin-bottom:8px;"></div>
+        <div class="fg">
+          <label class="fl">¿Cobro recibido?</label>
+          <select class="fs" id="mec-cobrado">
+            <option value="no">No cobrado aún</option>
+            <option value="si">Sí — marcar como pagado</option>
+          </select>
+        </div>
+        <div id="mec-fecha-pago-wrap" style="display:none;margin-top:8px;">
+          <div class="fg">
+            <label class="fl">Fecha de pago</label>
+            <input class="fi" id="mec-fecha-pago" type="date">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn" onclick="closeModal('moEstadoContado')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarEstadoContado()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL: AGREGAR / EDITAR PRODUCTO EN INVENTARIO
+══════════════════════════════════════════════ -->
+<div class="mo" id="moInvProducto">
+  <div class="modal" style="width:440px;">
+    <div class="mo-hdr">
+      <span class="mo-title" id="moInvProd-title">Agregar producto al inventario</span>
+      <button class="mo-close" onclick="closeModal('moInvProducto')">✕</button>
+    </div>
+    <div class="mo-body">
+      <div style="display:grid;gap:11px;">
+        <div class="fg">
+          <label class="fl">Nombre del producto *</label>
+          <input class="fi" id="invp-nombre" placeholder="Ej: KEG LIGERA 60L">
+        </div>
+        <div class="fg">
+          <label class="fl">Stock físico inicial (conteo actual) *</label>
+          <input class="fi" id="invp-stock" type="number" min="0" placeholder="0">
+        </div>
+        <div class="fg">
+          <label class="fl">Stock mínimo (alerta)</label>
+          <input class="fi" id="invp-minimo" type="number" min="0" placeholder="0">
+        </div>
+        <div class="fg">
+          <label class="fl">Notas</label>
+          <input class="fi" id="invp-notas" placeholder="Observaciones opcionales">
+        </div>
+      </div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn" onclick="closeModal('moInvProducto')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarProductoInv()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL: CONTEO FÍSICO (ajuste masivo)
+══════════════════════════════════════════════ -->
+<div class="mo" id="moConteoFisico">
+  <div class="modal modal-lg">
+    <div class="mo-hdr">
+      <span class="mo-title">Conteo físico — Ajuste de inventario</span>
+      <button class="mo-close" onclick="closeModal('moConteoFisico')">✕</button>
+    </div>
+    <div class="mo-body">
+      <div class="alert al-blue" style="margin-bottom:14px;">Ingresa la cantidad física contada para cada producto. El sistema calculará y registrará la diferencia como ajuste.</div>
+      <div id="conteo-rows"></div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn" onclick="closeModal('moConteoFisico')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarConteoFisico()">Registrar conteo y ajustar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL: AJUSTE INDIVIDUAL
+══════════════════════════════════════════════ -->
+<div class="mo" id="moAjuste">
+  <div class="modal" style="width:420px;">
+    <div class="mo-hdr">
+      <span class="mo-title" id="moAjuste-title">Ajuste de stock</span>
+      <button class="mo-close" onclick="closeModal('moAjuste')">✕</button>
+    </div>
+    <div class="mo-body">
+      <div id="ajuste-info" style="background:var(--surface2);border-radius:var(--r);padding:10px 12px;margin-bottom:14px;font-size:13px;"></div>
+      <div style="display:grid;gap:11px;">
+        <div class="fg">
+          <label class="fl">Tipo de ajuste *</label>
+          <select class="fs" id="aj-tipo">
+            <option value="entrada">Entrada (se recibió mercancía)</option>
+            <option value="salida">Salida (se retiró mercancía)</option>
+            <option value="correccion">Corrección de conteo</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="fl">Cantidad *</label>
+          <input class="fi" id="aj-cant" type="number" min="1" placeholder="0">
+        </div>
+        <div class="fg">
+          <label class="fl">Motivo / Referencia</label>
+          <input class="fi" id="aj-motivo" placeholder="Ej: Recepción de pedido, merma, error de conteo...">
+        </div>
+      </div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn" onclick="closeModal('moAjuste')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarAjuste()">Aplicar ajuste</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL: EDITAR LOTE
+══════════════════════════════════════════════ -->
+<div class="mo" id="moEditarLote">
+  <div class="modal modal-xl" style="width:820px;">
+    <div class="mo-hdr">
+      <span class="mo-title" id="moEL-title">Editar lote #</span>
+      <button class="mo-close" onclick="closeModal('moEditarLote')">✕</button>
+    </div>
+    <div class="mo-body">
+      <!-- Datos del lote -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;">
+        <div class="fg"><label class="fl">Número de lote</label><input class="fi" id="el_num" type="number"></div>
+        <div class="fg"><label class="fl">Fecha</label><input class="fi" id="el_fecha" type="date"></div>
+        <div class="fg"><label class="fl">Vehículo (Ficha)</label>
+          <select class="fs" id="el_veh">
+            <option>Ficha 001</option><option>Ficha 002</option><option>Ficha 003</option><option>Ficha 013</option><option>Ficha 016</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Chofer *</label>
+          <select class="fs" id="el_chofer"><option value="">Seleccionar...</option><option>Miguel Almonte</option><option>Ismael Sanchez</option><option>Jose Corniel</option><option>Nicolas Narciso</option></select>
+        </div>
+        <div class="fg"><label class="fl">Ayudante</label>
+          <select class="fs" id="el_ayud"><option value="">—</option><option>Wilmin</option><option>Geraldo</option><option>Hanser</option><option>Reynaldo</option><option>Johan</option></select>
+        </div>
+        <div class="fg"><label class="fl">Ruta</label><input class="fi" id="el_ruta" placeholder="/01-03/PC"></div>
+      </div>
+      <div class="sep"></div>
+      <!-- Facturas del lote -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;">Facturas en el lote</span>
+        <button class="btn btn-sm btn-blue" onclick="agregarFacturaDesdeEditLote()">+ Agregar desde pendientes</button>
+      </div>
+      <div id="el-facturas-list" style="max-height:320px;overflow-y:auto;border:.5px solid var(--border);border-radius:var(--r);"></div>
+      <!-- Pendientes disponibles para agregar -->
+      <div id="el-pendientes-wrap" style="display:none;margin-top:12px;">
+        <div class="sep"></div>
+        <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;">Seleccionar desde pendientes</div>
+        <div id="el-pendientes-list" style="max-height:200px;overflow-y:auto;border:.5px solid var(--border);border-radius:var(--r);"></div>
+        <div style="margin-top:8px;display:flex;justify-content:flex-end;gap:7px;">
+          <button class="btn btn-sm" onclick="document.getElementById('el-pendientes-wrap').style.display='none'">Cancelar</button>
+          <button class="btn btn-sm btn-primary" onclick="confirmarAgregarDesdePend()">Agregar seleccionadas</button>
+        </div>
+      </div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn" onclick="closeModal('moEditarLote')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarEditarLote()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     APP SHELL
+══════════════════════════════════════════════ -->
+<div class="app" id="app" style="display:none;">
+  <aside class="sidebar">
+    <div class="sb-header">
+      <div class="sb-logo">CPC · Logística</div>
+      <div class="sb-name">Cervecería<br>Punta Cana</div>
+      <div class="user-pill" onclick="logout()">
+        <div class="pill-av" id="sb-av"></div>
+        <span class="pill-name" id="sb-uname"></span>
+        <span class="pill-out">Salir</span>
+      </div>
+      <div id="readonly-badge" style="display:none;margin-top:7px;padding:4px 8px;background:var(--green-bg);border:.5px solid rgba(76,175,121,.3);border-radius:var(--r);font-size:10px;color:var(--green);text-align:center;letter-spacing:.05em;">SOLO LECTURA</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-sec">General</div>
+      <div class="nav-item active" onclick="goTo('dashboard')"><div class="nav-left"><span class="nav-icon">◈</span>Dashboard</div></div>
+      <div class="nav-sec">Despacho</div>
+      <div class="nav-item" onclick="goTo('pendientes')"><div class="nav-left"><span class="nav-icon">◷</span>Pendientes</div><span class="nbadge" id="nbp" style="display:none;">0</span></div>
+      <div class="nav-item" onclick="goTo('lotes')"><div class="nav-left"><span class="nav-icon">◫</span>Lotes despachados</div></div>
+      <div class="nav-item" onclick="goTo('inventario')"><div class="nav-left"><span class="nav-icon">◧</span>Inventario</div></div>
+      <div class="nav-sec">Finanzas</div>
+      <div class="nav-item" onclick="goTo('contado')"><div class="nav-left"><span class="nav-icon">◉</span>Facturas al contado</div><span class="nbadge nbadge-am" id="nbc" style="display:none;">!</span></div>
+      <div class="nav-sec">Análisis</div>
+      <div class="nav-item" onclick="goTo('reportes')"><div class="nav-left"><span class="nav-icon">◈</span>Reportes</div></div>
+      <div class="nav-item" onclick="goTo('incidencias')"><div class="nav-left"><span class="nav-icon">◬</span>Incidencias</div></div>
+    </nav>
+    <div class="sb-foot">
+      <div class="date-disp" id="sb-date"></div>
+      <div id="sync-status" style="font-size:10px;margin-top:6px;color:var(--text3);">⚪ Iniciando...</div>
+      <button onclick="forzarSync()" class="btn btn-sm" style="margin-top:6px;width:100%;justify-content:center;font-size:10px;padding:4px;">↑ Sincronizar ahora</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="topbar">
+        <div><div class="pg-title">Dashboard</div><div class="pg-sub" id="dash-greet"></div></div>
+        <div class="tb-actions no-print">
+          <button class="btn" onclick="openModal('moInc')">⚠ Incidencia</button>
+          <button class="btn btn-primary" onclick="goTo('pendientes')">+ Nueva factura</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="metrics-grid" id="dash-metrics"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px;">
+          <div class="panel"><div class="panel-hdr"><span class="panel-title">Lotes activos hoy</span><button class="btn btn-sm" onclick="goTo('lotes')">Ver todos</button></div><div class="panel-body" id="dash-lotes"></div></div>
+          <div class="panel"><div class="panel-hdr"><span class="panel-title">Contado sin transferir</span><button class="btn btn-sm btn-green" onclick="abrirCobros()">Transferir</button></div><div class="panel-body" id="dash-contado"></div></div>
+        </div>
+        <div class="panel" style="margin-top:13px;"><div class="panel-hdr"><span class="panel-title">Incidencias recientes</span><button class="btn btn-sm" onclick="goTo('incidencias')">Ver todas</button></div><div class="panel-body" id="dash-incs"></div></div>
+      </div>
+    </div>
+
+    <!-- MODAL IMPRIMIR PENDIENTES -->
+    <div class="mo" id="moPrint">
+      <div class="modal" style="width:500px;">
+        <div class="mo-hdr"><span class="mo-title">Imprimir facturas pendientes</span><button class="mo-close" onclick="closeModal('moPrint')">✕</button></div>
+        <div class="mo-body">
+          <div style="margin-bottom:14px;">
+            <div class="fl" style="margin-bottom:6px;">Filtrar por producto (opcional)</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input class="fi" id="print-filtro" placeholder="Ej: KEG LIGERA 60L — dejar vacío para imprimir todas" oninput="actualizarPreviewImpresion()">
+              <button class="btn btn-sm btn-blue" onclick="document.getElementById('print-filtro').value='';actualizarPreviewImpresion()">Limpiar</button>
+            </div>
+            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;" id="print-chips"></div>
+          </div>
+          <div style="margin-bottom:10px;padding:8px 12px;background:var(--surface2);border-radius:var(--r);border:.5px solid var(--border);">
+            <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">Vista previa</div>
+            <div id="print-preview" style="font-size:13px;"></div>
+          </div>
+          <div style="font-size:11px;color:var(--text3);">Se abrirá el diálogo de impresión del navegador con el listado filtrado.</div>
+        </div>
+        <div class="mo-foot">
+          <button class="btn" onclick="closeModal('moPrint')">Cancelar</button>
+          <button class="btn btn-primary" onclick="ejecutarImpresion()">🖨 Imprimir</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PENDIENTES -->
+    <div class="page" id="page-pendientes">
+      <div class="topbar">
+        <div><div class="pg-title">Facturas pendientes</div><div class="pg-sub">Selecciona para crear un lote · Haz clic en una fila para editar</div></div>
+        <div class="tb-actions no-print">
+          <button class="btn" onclick="abrirImprimir()">🖨 Imprimir</button>
+          <button class="btn btn-edit-only" onclick="abrirNuevaFactura()">+ Nueva factura</button>
+          <button class="btn btn-primary btn-edit-only" id="btn-lote" onclick="abrirNuevoLote()" disabled>Crear lote</button>
+        </div>
+      </div>
+      <div class="content">
+        <div id="pend-alert"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;">
+          <span style="font-size:12px;color:var(--text3);"><span id="pend-sel">0</span> facturas seleccionadas · <span id="pend-items">0</span> ítems</span>
+          <div style="display:flex;gap:7px;">
+            <button class="btn btn-sm btn-edit-only" onclick="selAll(true)">Seleccionar todo</button>
+            <button class="btn btn-sm btn-edit-only" onclick="selAll(false)">Limpiar</button>
+          </div>
+        </div>
+        <div class="panel"><div class="panel-body" style="padding:0;"><div class="tw">
+          <table>
+            <thead><tr>
+              <th style="width:34px;"><input type="checkbox" id="cb-all" onchange="selAll(this.checked)" style="accent-color:var(--gold);"></th>
+              <th>#Fact.</th><th>Cliente</th><th>Pago</th><th>Ítems (productos)</th><th>Cant. total</th><th>Monto total</th><th>Zona</th><th>Días</th><th>Motivo dev.</th><th style="width:80px;"></th>
+            </tr></thead>
+            <tbody id="pend-tbody"></tbody>
+          </table>
+        </div></div></div>
+      </div>
+    </div>
+
+    <!-- LOTES DESPACHADOS -->
+    <div class="page" id="page-lotes">
+      <div class="topbar"><div><div class="pg-title">Lotes despachados</div><div class="pg-sub">Clic en un lote para ver sus facturas e ítems</div></div></div>
+      <div class="content">
+        <div class="tabs">
+          <div class="tab active" onclick="filterLotes('todos',this)">Todos</div>
+          <div class="tab" onclick="filterLotes('en_ruta',this)">En ruta</div>
+          <div class="tab" onclick="filterLotes('entregado',this)">Entregados</div>
+          <div class="tab" onclick="filterLotes('parcial',this)">Parcial</div>
+          <div class="tab" onclick="filterLotes('no_entregado',this)">No entregados</div>
+        </div>
+        <div id="lotes-list"></div>
+      </div>
+    </div>
+
+    <!-- INVENTARIO -->
+    <div class="page" id="page-inventario">
+      <div class="topbar">
+        <div><div class="pg-title">Inventario de productos</div><div class="pg-sub">Stock en tiempo real — conteo físico + movimientos automáticos por entregas</div></div>
+        <div class="tb-actions no-print">
+          <button class="btn" onclick="imprimirInventario()">🖨 Imprimir / Compartir</button>
+          <button class="btn btn-blue btn-edit-only" onclick="abrirConteoFisico()">📋 Conteo físico</button>
+          <button class="btn btn-primary btn-edit-only" onclick="abrirAgregarProducto()">+ Producto</button>
+        </div>
+      </div>
+      <div class="content">
+        <!-- ALERTA DIFERENCIAS -->
+        <div id="inv-alerta"></div>
+        <!-- MÉTRICAS RÁPIDAS -->
+        <div id="inv-metrics" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;"></div>
+        <!-- TABLA STOCK ACTUAL -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <span class="panel-title">Stock actual por producto</span>
+            <span style="font-size:11px;color:var(--text3);">Último conteo: <span id="inv-ultimo-conteo">—</span></span>
+          </div>
+          <div class="panel-body" style="padding:0;">
+            <div class="tw"><table>
+              <thead><tr>
+                <th>Producto</th>
+                <th style="text-align:center;">Stock físico inicial</th>
+                <th style="text-align:center;">Despachado</th>
+                <th style="text-align:center;">Entregado</th>
+                <th style="text-align:center;">En ruta</th>
+                <th style="text-align:center;">Devuelto</th>
+                <th style="text-align:center;font-weight:700;">Stock actual</th>
+                <th style="text-align:center;">Últ. ajuste</th>
+                <th style="text-align:center;">Diferencia</th>
+                <th class="btn-edit-only"></th>
+              </tr></thead>
+              <tbody id="inv-stock-tbody"></tbody>
+            </table></div>
+          </div>
+        </div>
+        <!-- HISTORIAL DE MOVIMIENTOS -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <span class="panel-title">Historial de movimientos</span>
+            <button class="btn btn-sm" onclick="toggleHistorial()">Ver / ocultar</button>
+          </div>
+          <div id="inv-historial-body" style="display:none;">
+            <div class="panel-body" style="padding:0;">
+              <div class="tw"><table>
+                <thead><tr><th>Fecha</th><th>Tipo</th><th>Producto</th><th>Cantidad</th><th>Referencia</th><th>Usuario</th><th>Notas</th></tr></thead>
+                <tbody id="inv-mov-tbody"></tbody>
+              </table></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTADO -->
+    <div class="page" id="page-contado">
+      <div class="topbar">
+        <div><div class="pg-title">Facturas al contado</div><div class="pg-sub">Control de cobros y transferencia a departamento de cobros</div></div>
+        <div class="tb-actions no-print"><button class="btn btn-green" onclick="abrirCobros()">Transferir a cobros</button></div>
+      </div>
+      <div class="content">
+        <div class="tabs">
+          <div class="tab active" onclick="filterContado('todas',this)">Todas</div>
+          <div class="tab" onclick="filterContado('en_ruta',this)">En ruta</div>
+          <div class="tab" onclick="filterContado('entregada_conforme',this)">Conf. entregada</div>
+          <div class="tab" onclick="filterContado('pendiente_saldo',this)">Pend. saldo</div>
+          <div class="tab" onclick="filterContado('no_entregada',this)">No entregadas</div>
+          <div class="tab" onclick="filterContado('transferida',this)">Transferidas</div>
+        </div>
+        <div class="panel"><div class="panel-body"><div class="tw"><table>
+          <thead><tr>
+            <th>#Fact.</th><th>Cliente</th><th>Ítems</th><th>Monto</th><th>Lote</th><th>Chofer</th><th>Fecha</th>
+            <th>Estado entrega</th><th>Responsable cobro</th><th>Saldo pend.</th><th>Cobrado</th><th>Cobros Depto.</th><th></th>
+          </tr></thead>
+          <tbody id="cont-tbody"></tbody>
+        </table></div></div></div>
+      </div>
+    </div>
+
+    <!-- REPORTES -->
+    <div class="page" id="page-reportes">
+      <div class="topbar">
+        <div><div class="pg-title">Reportes</div><div class="pg-sub">Análisis por período</div></div>
+        <div class="tb-actions no-print">
+          <button class="btn" onclick="window.print()">Imprimir</button>
+          <button class="btn btn-primary" onclick="exportCSV()">Exportar CSV</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="panel" style="margin-bottom:13px;"><div class="panel-body"><div style="display:flex;gap:9px;align-items:flex-end;flex-wrap:wrap;">
+          <div class="fg" style="min-width:125px;"><label class="fl">Desde</label><input class="fi" type="date" id="rpt-d"></div>
+          <div class="fg" style="min-width:125px;"><label class="fl">Hasta</label><input class="fi" type="date" id="rpt-h"></div>
+          <div class="fg" style="min-width:115px;"><label class="fl">Chofer</label><select class="fs" id="rpt-c"><option value="">Todos</option><option>Miguel Almonte</option><option>Ismael Sanchez</option><option>Jose Corniel</option><option>Nicolas Narciso</option></select></div>
+          <button class="btn btn-primary" onclick="genReporte()">Generar</button>
+        </div></div></div>
+        <div id="rpt-res"></div>
+      </div>
+    </div>
+
+    <!-- INCIDENCIAS -->
+    <div class="page" id="page-incidencias">
+      <div class="topbar">
+        <div><div class="pg-title">Incidencias</div><div class="pg-sub">Novedades operativas registradas</div></div>
+        <div class="tb-actions no-print"><button class="btn btn-primary" onclick="openModal('moInc')">+ Nueva</button></div>
+      </div>
+      <div class="content">
+        <div class="panel"><div class="panel-body"><div class="tw"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Lote</th><th>Cliente</th><th>Repartidor</th><th>Descripción</th><th>Registrado por</th></tr></thead><tbody id="inc-tbody"></tbody></table></div></div></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// CONSTANTES Y CONFIGURACIÓN
+// ════════════════════════════════════════
+const USERS = [
+  { id:'u1', name:'Encargado',           role:'Jefe de Logística',        initials:'EL', av:'av-gold',  canEdit:true  },
+  { id:'u2', name:'Asistente',           role:'Asistente de Logística',   initials:'AS', av:'av-blue',  canEdit:true  },
+  { id:'u3', name:'Gerente Operaciones', role:'Gerencia · Solo lectura',   initials:'GO', av:'av-green', canEdit:false }
+];
+// canEdit=false → modo solo lectura: no puede agregar/editar facturas, crear lotes ni registrar entregas
+const LS_KEY = 'cpc_logistica_v3';
+
+// ════════════════════════════════════════
+// ESTADO — persiste en localStorage
+// ════════════════════════════════════════
+let DB = {
+  pendientes: [],    // { id, num, cliente, pago, zona, fechaIngreso, motivo, items:[{id,producto,cant,monto}] }
+  lotes: [],         // { id, numero, fecha, chofer, ayudante, vehiculo, ruta, estado, creadoPor, facturas:[{...}] }
+  incidencias: [],
+  inventario: [],       // { id, nombre, stockFisico, stockMinimo, notas, fechaUltimoConteo }
+  invMovimientos: [],   // { id, fecha, tipo, producto, cantidad, referencia, usuario, notas }
+  numeros: [],          // registro global de todos los # factura usados
+  nextLote: 3361
+};
+
+let currentUser = null;
+let selPend = new Set();   // ids de pendientes seleccionados
+let editingFactId = null;  // id de factura en edición (null = nueva)
+let parcialLoteId = null;
+let lotesFilter = 'todos';
+let contadoFilter = 'todas';
+
+// ════════════════════════════════════════
+// CONFIGURACIÓN GOOGLE SHEETS
+// ════════════════════════════════════════
+const GS_URL    = 'https://script.google.com/macros/s/AKfycbzReP08j7PysYMS8ETkZ9aLQ_hiTf3CmeHhsqbIkfEWUop6NLK8k94J1tD7qcb_nVI/exec';
+const GS_SECRET = 'canita2026';
+let syncPending = false;
+let syncTimer   = null;
+let syncOnline  = null;
+
+// ── Indicador de estado ────────────────
+function setSyncStatus(status, msg){
+  syncOnline = status;
+  const el = document.getElementById('sync-status');
+  if(!el) return;
+  const icons = { ok:'🟢', pending:'🟡', error:'🔴', loading:'⏳' };
+  el.textContent = (icons[status]||'⚪') + ' ' + msg;
+  el.style.color = status==='ok'?'var(--green)':status==='error'?'var(--red)':'var(--amber)';
+}
+
+// ════════════════════════════════════════
+// PERSISTENCIA LOCAL (caché)
+// ════════════════════════════════════════
+function saveLocalCache(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch(e){}
+}
+
+function loadLocalCache(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(!parsed.inventario)     parsed.inventario=[];
+      if(!parsed.invMovimientos) parsed.invMovimientos=[];
+      if(!parsed.numeros)        parsed.numeros=[];
+      return parsed;
+    }
+  } catch(e){}
+  return null;
+}
+
+// saveDB = guardar local + programar subida a Sheets
+function saveDB(){
+  saveLocalCache();
+  scheduleSyncGS();
+}
+
+// ════════════════════════════════════════
+// CARGA INICIAL DESDE GOOGLE SHEETS
+// Fuente de verdad central — todos los usuarios ven lo mismo
+// ════════════════════════════════════════
+async function loadFromGS(){
+  setSyncStatus('loading', 'Cargando desde Google Sheets...');
+  try {
+    const res = await fetch(GS_URL + '?action=read_all&secret=' + GS_SECRET);
+    const json = await res.json();
+
+    if(!json.ok) throw new Error(json.error || 'Error al leer Sheets');
+
+    // Reconstruir DB desde las tablas planas de Sheets
+    const dbFromSheets = rebuildDBFromSheets(json);
+
+    // Comparar timestamp con caché local
+    // Si Sheets tiene datos más recientes (o caché vacía), usar Sheets
+    const localCache = loadLocalCache();
+    if(localCache && localCache._lastSync && dbFromSheets._lastSync){
+      if(localCache._lastSync > dbFromSheets._lastSync){
+        // Caché local más reciente — subir a Sheets
+        DB = localCache;
+        saveLocalCache();
+        setSyncStatus('pending', 'Subiendo cambios locales...');
+        await syncToGS();
+        return;
+      }
+    }
+
+    // Usar datos de Sheets como fuente principal
+    DB = dbFromSheets;
+    saveLocalCache();
+    setSyncStatus('ok', 'Cargado desde Sheets ' + new Date().toLocaleTimeString('es-DO'));
+    return true;
+
+  } catch(err){
+    setSyncStatus('error', 'Sin conexión — usando caché local');
+    const cache = loadLocalCache();
+    if(cache){ DB = cache; return true; }
+    return false; // sin datos en ningún lado
+  }
+}
+
+// Reconstruir estructura DB desde las filas planas de Sheets
+function rebuildDBFromSheets(sheetsData){
+  const db = {
+    pendientes: [],
+    lotes: [],
+    incidencias: [],
+    inventario: [],
+    invMovimientos: [],
+    numeros: [],
+    nextLote: 3361,
+    _lastSync: new Date().toISOString()
+  };
+
+  // ── LOTES: reconstruir desde Facturas (que tiene todo el detalle) ──
+  const lotesMap = {};   // loteId → lote
+  const factsMap = {};   // factId → factura
+
+  (sheetsData.facturas || []).forEach(row => {
+    if(!row.loteId) return;
+
+    // Crear lote si no existe
+    if(!lotesMap[row.loteId]){
+      // Buscar datos de cabecera en hoja Lotes
+      const loteRow = (sheetsData.lotes||[]).find(l=>l.id===row.loteId)||{};
+      lotesMap[row.loteId] = {
+        id:         row.loteId,
+        numero:     Number(loteRow.numero || row.loteNumero || 0),
+        fecha:      loteRow.fecha       || row.fechaLote || '',
+        chofer:     loteRow.chofer      || '',
+        ayudante:   loteRow.ayudante    || '',
+        vehiculo:   loteRow.vehiculo    || '',
+        ruta:       loteRow.ruta        || '',
+        estado:     loteRow.estado      || 'en_ruta',
+        creadoPor:  loteRow.creadoPor   || '',
+        facturas:   []
+      };
+      db.nextLote = Math.max(db.nextLote, Number(loteRow.numero||0)+1);
+    }
+
+    // Crear factura si no existe dentro del lote
+    const lote = lotesMap[row.loteId];
+    let fact = factsMap[row.factId];
+    if(!fact){
+      fact = {
+        id:                  row.factId,
+        num:                 row.factNum,
+        cliente:             row.cliente,
+        pago:                row.pago,
+        zona:                row.zona || '',
+        items:               [],
+        estado:              row.estadoFact || 'en_ruta',
+        fechaEntrega:        row.fechaEntrega || null,
+        motivoDevolucion:    row.motivoDev || '',
+        contadoEstado:       row.contadoEstado || '',
+        contadoResponsable:  row.responsable || '',
+        contadoMontoPend:    row.montoPend || '',
+        cobradoPagado:       row.cobradoPagado === 'SI',
+        fechaPago:           row.fechaPago || '',
+        transferidaCobros:   row.transferidaCobros === 'SI',
+        cobrosReceptor:      row.cobrosReceptor || '',
+        fechaTransfer:       row.fechaTransfer || ''
+      };
+      factsMap[row.factId] = fact;
+      lote.facturas.push(fact);
+    }
+
+    // Agregar ítem a la factura
+    if(row.producto){
+      fact.items.push({
+        id:       uid(),
+        producto: row.producto,
+        cant:     Number(row.cantidad)||0,
+        monto:    Number(row.monto)||0
+      });
+    }
+  });
+
+  db.lotes = Object.values(lotesMap);
+
+  // ── PENDIENTES ──
+  const pendMap = {};
+  (sheetsData.pendientes || []).forEach(row => {
+    if(!row.id) return;
+    if(!pendMap[row.id]){
+      pendMap[row.id] = {
+        id: row.id, num: row.num, cliente: row.cliente,
+        pago: row.pago, zona: row.zona||'',
+        fechaIngreso: row.fechaIngreso, motivo: row.motivo||'',
+        items: []
+      };
+    }
+    if(row.producto){
+      pendMap[row.id].items.push({ id:uid(), producto:row.producto, cant:Number(row.cantidad)||0, monto:Number(row.monto)||0 });
+    }
+  });
+  db.pendientes = Object.values(pendMap);
+
+  // ── INCIDENCIAS ──
+  db.incidencias = (sheetsData.incidencias||[]).map(r=>({
+    id:r.id, fecha:r.fecha, tipo:r.tipo, lote:r.lote||'',
+    cliente:r.cliente||'', repartidor:r.repartidor||'',
+    desc:r.desc, usuario:r.usuario||''
+  })).filter(r=>r.id);
+
+  // ── INVENTARIO ──
+  db.inventario = (sheetsData.inventario||[]).map(r=>({
+    id:r.id, nombre:r.nombre,
+    stockFisico:Number(r.stockFisico)||0,
+    stockMinimo:Number(r.stockMinimo)||0,
+    notas:r.notas||'',
+    fechaUltimoConteo:r.fechaUltimoConteo||null
+  })).filter(r=>r.id);
+
+  // ── MOVIMIENTOS DE INVENTARIO ──
+  db.invMovimientos = (sheetsData.movimientos||[]).map(r=>({
+    id:r.id, fecha:r.fecha, tipo:r.tipo, producto:r.producto,
+    cantidad:Number(r.cantidad)||0, referencia:r.referencia||'',
+    usuario:r.usuario||'', notas:r.notas||''
+  })).filter(r=>r.id);
+
+  // Reconstruir lista de números registrados
+  db.lotes.forEach(l=>l.facturas.forEach(f=>{ if(f.num&&!db.numeros.includes(f.num)) db.numeros.push(f.num); }));
+  db.pendientes.forEach(p=>{ if(p.num&&!db.numeros.includes(p.num)) db.numeros.push(p.num); });
+
+  return db;
+}
+
+// ════════════════════════════════════════
+// SUBIDA A GOOGLE SHEETS (POST)
+// ════════════════════════════════════════
+function scheduleSyncGS(){
+  syncPending = true;
+  setSyncStatus('pending', 'Cambios pendientes...');
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(syncToGS, 4000);
+}
+
+async function syncToGS(){
+  if(!syncPending) return;
+  setSyncStatus('loading', 'Guardando en Sheets...');
+  DB._lastSync = new Date().toISOString();
+  saveLocalCache();
+  try {
+    const res = await fetch(GS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        secret: GS_SECRET,
+        action: 'save_all',
+        data: {
+          lotes:          DB.lotes,
+          pendientes:     DB.pendientes,
+          incidencias:    DB.incidencias,
+          inventario:     DB.inventario,
+          invMovimientos: DB.invMovimientos
+        }
+      })
+    });
+    const json = await res.json();
+    if(json.ok){
+      syncPending = false;
+      setSyncStatus('ok', 'Guardado ' + new Date().toLocaleTimeString('es-DO'));
+    } else {
+      setSyncStatus('error', 'Error Sheets: ' + (json.error||'desconocido'));
+    }
+  } catch(err){
+    setSyncStatus('error', 'Sin conexión — caché local activo');
+  }
+}
+
+// Sincronización manual forzada
+async function forzarSync(){
+  clearTimeout(syncTimer);
+  syncPending = true;
+  await syncToGS();
+  toast('Sincronización completada','ok');
+}
+
+// Auto-refresco: cada 60s vuelve a leer Sheets para ver cambios de otros usuarios
+let autoRefreshTimer = null;
+function iniciarAutoRefresh(){
+  autoRefreshTimer = setInterval(async ()=>{
+    if(syncPending) return; // no refrescar si hay cambios locales sin guardar
+    setSyncStatus('loading', 'Actualizando...');
+    await loadFromGS();
+    // Re-renderizar la página activa
+    const activePage = document.querySelector('.page.active');
+    if(activePage){
+      const pageId = activePage.id.replace('page-','');
+      const renders = {
+        dashboard:renderDashboard, pendientes:renderPendientes,
+        lotes:renderLotes, inventario:renderInventario,
+        contado:renderContado, incidencias:renderIncidencias
+      };
+      renders[pageId]?.();
+    }
+    updateBadges();
+  }, 60000); // cada 60 segundos
+}
+
+// ════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════
+const uid = () => Date.now().toString(36)+Math.random().toString(36).substr(2,4);
+const today = () => new Date().toISOString().split('T')[0];
+const fmt = d => { if(!d) return '—'; try{ const p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }catch(e){ return d; } };
+const daysDiff = d => Math.max(0,Math.floor((Date.now()-new Date(d))/86400000));
+const sumCant = items => (items||[]).reduce((a,i)=>a+(i.cant||0),0);
+const sumMonto = items => (items||[]).reduce((a,i)=>a+(i.monto||0),0);
+const payBadge = p => p==='CONTADO'?'<span class="badge bg-amber">CONTADO</span>':p==='CREDITO'?'<span class="badge bg-gray">CRÉDITO</span>':'<span class="badge bg-blue">CONSIG.</span>';
+
+function statusBadge(s){
+  const m={en_ruta:'<span class="badge bg-blue">En ruta</span>',entregado:'<span class="badge bg-green">Entregado</span>',entregada:'<span class="badge bg-green">Entregada</span>',parcial:'<span class="badge bg-amber">Parcial</span>',no_entregado:'<span class="badge bg-red">No entregado</span>',no_entregada:'<span class="badge bg-red">No entregada</span>',transferida:'<span class="badge bg-green">Transferida</span>'};
+  return m[s]||`<span class="badge bg-gray">${s}</span>`;
+}
+
+function toast(msg, type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show '+(type||'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='',3200);
+}
+
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+// Registra / libera número de factura en la lista global
+function registrarNumero(num) { if(!DB.numeros.includes(num)) DB.numeros.push(num); }
+function liberarNumero(num) { DB.numeros = DB.numeros.filter(n=>n!==num); }
+function numExists(num, excludeId=null) {
+  // Buscar en pendientes (excluye el que se está editando)
+  const enPend = DB.pendientes.some(p=>p.num===num && p.id!==excludeId);
+  // Buscar en lotes
+  const enLote = DB.lotes.some(l=>l.facturas.some(f=>f.num===num && f.id!==excludeId));
+  return enPend || enLote;
+}
+
+// ════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════
+function buildLogin(){
+  document.getElementById('user-list').innerHTML = USERS.map(u=>`
+    <div class="user-btn" onclick="login('${u.id}')">
+      <div class="u-av ${u.av}">${u.initials}</div>
+      <div><div class="u-name">${u.name}</div><div class="u-role">${u.role}</div></div>
+    </div>`).join('');
+}
+
+function login(uid_){
+  currentUser=USERS.find(u=>u.id===uid_);
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  const av=document.getElementById('sb-av');
+  av.textContent=currentUser.initials; av.className='pill-av '+currentUser.av;
+  document.getElementById('sb-uname').textContent=currentUser.name;
+  document.getElementById('dash-greet').textContent='Bienvenido, '+currentUser.name;
+  document.getElementById('sb-date').textContent=new Date().toLocaleDateString('es-DO',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+  document.getElementById('nl_fecha').value=today();
+  // Modo solo lectura para Gerente
+  if(!currentUser.canEdit){
+    document.body.classList.add('readonly');
+    document.getElementById('readonly-badge').style.display='block';
+  } else {
+    document.body.classList.remove('readonly');
+    document.getElementById('readonly-badge').style.display='none';
+  }
+  updateBadges(); renderDashboard();
+}
+
+function logout(){
+  currentUser=null;
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+}
+
+// ════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════
+function goTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')?.includes("'"+page+"'")) n.classList.add('active');
+  });
+  const renders={dashboard:renderDashboard,pendientes:renderPendientes,lotes:renderLotes,inventario:renderInventario,contado:renderContado,incidencias:renderIncidencias,reportes:setupReportes};
+  renders[page]?.();
+}
+
+function updateBadges(){
+  const bp=document.getElementById('nbp');
+  bp.textContent=DB.pendientes.length; bp.style.display=DB.pendientes.length?'':'none';
+  const ct=getContadoPendTransf().length;
+  document.getElementById('nbc').style.display=ct?'':'none';
+}
+
+// ════════════════════════════════════════
+// MODAL FACTURA — Nueva / Editar
+// ════════════════════════════════════════
+let itemCount=0;
+
+function abrirNuevaFactura(){
+  if(!currentUser.canEdit){ toast('Acceso de solo lectura — no puedes agregar facturas','warn'); return; }
+  editingFactId=null;
+  document.getElementById('moFactura-title').textContent='Nueva factura';
+  document.getElementById('btn-guardar-factura').textContent='Agregar a pendientes';
+  document.getElementById('f_num').value='';
+  document.getElementById('f_cliente').value='';
+  document.getElementById('f_pago').value='CONTADO';
+  document.getElementById('f_zona').value='';
+  document.getElementById('f_num').classList.remove('err');
+  document.getElementById('f_num_err').style.display='none';
+  document.getElementById('items-container').innerHTML='';
+  itemCount=0;
+  addItemRow();
+  actualizarTotal();
+  openModal('moFactura');
+}
+
+function abrirEditarFactura(id){
+  const f = DB.pendientes.find(p=>p.id===id);
+  if(!f){ toast('Factura no encontrada','err'); return; }
+  editingFactId=id;
+  document.getElementById('moFactura-title').textContent='Editar factura #'+f.num;
+  document.getElementById('btn-guardar-factura').textContent='Guardar cambios';
+  document.getElementById('f_num').value=f.num;
+  document.getElementById('f_cliente').value=f.cliente;
+  document.getElementById('f_pago').value=f.pago;
+  document.getElementById('f_zona').value=f.zona||'';
+  document.getElementById('f_num').classList.remove('err');
+  document.getElementById('f_num_err').style.display='none';
+  document.getElementById('items-container').innerHTML='';
+  itemCount=0;
+  (f.items||[]).forEach(item=>addItemRow(item));
+  if(!f.items||f.items.length===0) addItemRow();
+  actualizarTotal();
+  openModal('moFactura');
+}
+
+function addItemRow(data={}){
+  itemCount++;
+  const id=itemCount;
+  const c=document.getElementById('items-container');
+  const div=document.createElement('div');
+  div.className='item-row'; div.id='ir-'+id;
+  div.innerHTML=`
+    <input class="fi fi-sm" placeholder="Producto (ej: KEG LIGERA 60L)" value="${data.producto||''}" id="ip-${id}" oninput="actualizarTotal()">
+    <input class="fi fi-sm" type="number" min="0" placeholder="0" value="${data.cant||''}" id="ic-${id}" oninput="actualizarTotal()">
+    <input class="fi fi-sm" type="number" min="0" placeholder="0" value="${data.monto||''}" id="im-${id}" oninput="actualizarTotal()">
+    <button onclick="removeItemRow(${id})" style="background:var(--red-bg);border:.5px solid rgba(224,82,82,.3);color:var(--red);border-radius:var(--r);cursor:pointer;width:26px;height:26px;font-size:13px;display:flex;align-items:center;justify-content:center;">✕</button>`;
+  c.appendChild(div);
+}
+
+function removeItemRow(id){
+  const el=document.getElementById('ir-'+id);
+  const rows=document.getElementById('items-container').querySelectorAll('.item-row');
+  if(rows.length<=1){ toast('La factura necesita al menos un ítem','warn'); return; }
+  if(el) el.remove();
+  actualizarTotal();
+}
+
+function actualizarTotal(){
+  let total=0;
+  document.getElementById('items-container').querySelectorAll('.item-row').forEach(row=>{
+    const id=row.id.split('-')[1];
+    total+=(parseFloat(document.getElementById('im-'+id)?.value)||0);
+  });
+  document.getElementById('f_total').textContent='RD$'+total.toLocaleString();
+}
+
+function validarNumFact(){
+  const num=document.getElementById('f_num').value.trim();
+  const el=document.getElementById('f_num');
+  const err=document.getElementById('f_num_err');
+  if(num && numExists(num, editingFactId)){
+    el.classList.add('err'); err.style.display='inline';
+  } else {
+    el.classList.remove('err'); err.style.display='none';
+  }
+}
+
+function getItemsFromModal(){
+  const items=[];
+  document.getElementById('items-container').querySelectorAll('.item-row').forEach(row=>{
+    const rid=row.id.split('-')[1];
+    const prod=document.getElementById('ip-'+rid)?.value.trim()||'';
+    const cant=parseInt(document.getElementById('ic-'+rid)?.value)||0;
+    const monto=parseFloat(document.getElementById('im-'+rid)?.value)||0;
+    if(prod) items.push({ id:uid(), producto:prod, cant, monto });
+  });
+  return items;
+}
+
+function guardarFactura(){
+  const num=document.getElementById('f_num').value.trim();
+  const cliente=document.getElementById('f_cliente').value.trim();
+  const pago=document.getElementById('f_pago').value;
+  const zona=document.getElementById('f_zona').value.trim();
+  if(!num){ toast('El número de factura es requerido','err'); return; }
+  if(!cliente){ toast('El nombre del cliente es requerido','err'); return; }
+  if(numExists(num, editingFactId)){ toast('El número #'+num+' ya existe en el sistema','err'); return; }
+  const items=getItemsFromModal();
+  if(items.length===0){ toast('Agrega al menos un ítem con producto','err'); return; }
+
+  if(editingFactId){
+    // EDICIÓN
+    const idx=DB.pendientes.findIndex(p=>p.id===editingFactId);
+    if(idx>=0){
+      const oldNum=DB.pendientes[idx].num;
+      if(oldNum!==num){ liberarNumero(oldNum); registrarNumero(num); }
+      DB.pendientes[idx]={ ...DB.pendientes[idx], num, cliente, pago, zona, items };
+    }
+    toast('Factura #'+num+' actualizada','ok');
+  } else {
+    // NUEVA
+    registrarNumero(num);
+    DB.pendientes.push({ id:uid(), num, cliente, pago, zona, fechaIngreso:today(), motivo:'', items });
+    toast('Factura #'+num+' agregada a pendientes','ok');
+  }
+
+  closeModal('moFactura');
+  saveDB(); updateBadges(); renderPendientes();
+}
+
+// ════════════════════════════════════════
+// PENDIENTES
+// ════════════════════════════════════════
+function renderPendientes(){
+  const tbody=document.getElementById('pend-tbody');
+  const al=document.getElementById('pend-alert');
+  const contadoPend=DB.pendientes.filter(p=>p.pago==='CONTADO');
+  al.innerHTML=contadoPend.length?`<div class="alert al-amber">⚠ ${contadoPend.length} factura(s) al CONTADO pendientes — prioridad en el próximo lote.</div>`:'';
+
+  if(!DB.pendientes.length){
+    tbody.innerHTML='<tr><td colspan="11"><div class="empty">No hay facturas pendientes ✓</div></td></tr>';
+    updateSelCount(); return;
+  }
+
+  tbody.innerHTML=DB.pendientes.map(p=>{
+    const dias=daysDiff(p.fechaIngreso);
+    const sel=selPend.has(p.id);
+    const items=p.items||[];
+    const prodList=items.map(i=>`${i.producto} ×${i.cant}`).join(' · ');
+    const totalCant=sumCant(items);
+    const totalMonto=sumMonto(items);
+    return `<tr style="cursor:${currentUser.canEdit?'pointer':'default'};" onclick="if(currentUser.canEdit)abrirEditarFactura('${p.id}')">
+      <td onclick="event.stopPropagation()" class="btn-edit-only"><input type="checkbox" ${sel?'checked':''} style="accent-color:var(--gold);" onchange="toggleSel('${p.id}',this.checked)"></td>
+      <td><span style="font-family:var(--mono);color:var(--gold);">${p.num}</span></td>
+      <td style="font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${p.cliente}">${p.cliente}</td>
+      <td>${payBadge(p.pago)}</td>
+      <td style="font-size:11px;color:var(--text2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${prodList}">${prodList||'—'}</td>
+      <td style="font-family:var(--mono);text-align:center;">${totalCant}</td>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--green);">${totalMonto?'RD$'+totalMonto.toLocaleString():'—'}</td>
+      <td><span class="chip">${p.zona||'—'}</span></td>
+      <td><span class="${dias>1?'badge bg-red':'badge bg-amber'}">${dias}d</span></td>
+      <td style="font-size:11px;color:var(--text3);">${p.motivo||'—'}</td>
+      <td onclick="event.stopPropagation()" style="display:flex;gap:4px;" class="row-edit-btn">
+        <button class="btn btn-xs btn-blue" onclick="abrirEditarFactura('${p.id}')">Editar</button>
+        <button class="btn btn-xs btn-red" onclick="eliminarPend('${p.id}')">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  updateSelCount();
+  document.getElementById('cb-all').checked = selPend.size===DB.pendientes.length && DB.pendientes.length>0;
+}
+
+function toggleSel(id,checked){
+  if(checked) selPend.add(id); else selPend.delete(id);
+  updateSelCount();
+}
+
+function selAll(val){
+  if(val) DB.pendientes.forEach(p=>selPend.add(p.id)); else selPend.clear();
+  renderPendientes();
+}
+
+function updateSelCount(){
+  const facts=DB.pendientes.filter(p=>selPend.has(p.id));
+  const items=facts.reduce((a,p)=>a+sumCant(p.items||[]),0);
+  document.getElementById('pend-sel').textContent=selPend.size;
+  document.getElementById('pend-items').textContent=items;
+  const btn=document.getElementById('btn-lote');
+  btn.disabled=selPend.size===0;
+  btn.textContent=selPend.size>0?`Crear lote (${selPend.size} factura${selPend.size>1?'s':''})`:'Crear lote';
+}
+
+function eliminarPend(id){
+  if(!confirm('¿Eliminar esta factura de pendientes?')) return;
+  const f=DB.pendientes.find(p=>p.id===id);
+  if(f) liberarNumero(f.num);
+  DB.pendientes=DB.pendientes.filter(p=>p.id!==id);
+  selPend.delete(id);
+  saveDB(); updateBadges(); renderPendientes();
+}
+
+// ════════════════════════════════════════
+// NUEVO LOTE
+// ════════════════════════════════════════
+function abrirNuevoLote(){
+  if(!currentUser.canEdit){ toast('Acceso de solo lectura','warn'); return; }
+  if(!selPend.size) return;
+  document.getElementById('nl_num').value=DB.nextLote;
+  document.getElementById('nl_fecha').value=today();
+  document.getElementById('nl_chofer').value='';
+  document.getElementById('nl_ayud').value='';
+  document.getElementById('nl_ruta').value='';
+
+  const facts=DB.pendientes.filter(p=>selPend.has(p.id));
+  const totalItems=facts.reduce((a,p)=>a+sumCant(p.items||[]),0);
+  document.getElementById('nl_count').textContent=facts.length+' facturas · '+totalItems+' ítems totales';
+
+  document.getElementById('nl_preview').innerHTML=facts.map(f=>{
+    const items=(f.items||[]);
+    return `<div style="padding:10px 12px;border-bottom:.5px solid var(--border);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:5px;">
+        <span style="font-family:var(--mono);font-size:12px;color:var(--gold);">#${f.num}</span>
+        <span style="font-size:12px;font-weight:500;">${f.cliente}</span>
+        ${payBadge(f.pago)}
+        ${f.zona?`<span class="chip">${f.zona}</span>`:''}
+      </div>
+      <div style="display:grid;gap:2px;padding-left:4px;">
+        ${items.map(i=>`<div style="font-size:11px;color:var(--text2);">· ${i.producto} <span style="font-family:var(--mono);color:var(--text3);">×${i.cant}${i.monto?'  RD$'+i.monto.toLocaleString():''}</span></div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  openModal('moLote');
+}
+
+function confirmarLote(){
+  const num=parseInt(document.getElementById('nl_num').value);
+  const fecha=document.getElementById('nl_fecha').value;
+  const chofer=document.getElementById('nl_chofer').value;
+  const ayud=document.getElementById('nl_ayud').value;
+  const veh=document.getElementById('nl_veh').value;
+  const ruta=document.getElementById('nl_ruta').value;
+  if(!num||!chofer||!fecha){ toast('Número, fecha y chofer son requeridos','err'); return; }
+
+  const selFacts=DB.pendientes.filter(p=>selPend.has(p.id));
+  // Convertir a formato de factura en lote: una entrada por factura (con sus items)
+  const facturas=selFacts.map(f=>({
+    id: f.id, num:f.num, cliente:f.cliente, pago:f.pago, zona:f.zona,
+    items: f.items||[], estado:'en_ruta', fechaEntrega:null, motivoDevolucion:''
+  }));
+
+  DB.lotes.unshift({ id:uid(), numero:num, fecha, chofer, ayudante:ayud, vehiculo:veh, ruta, estado:'en_ruta', facturas, creadoPor:currentUser.name });
+  DB.pendientes=DB.pendientes.filter(p=>!selPend.has(p.id));
+  selPend.clear();
+  DB.nextLote=Math.max(DB.nextLote, num+1);
+
+  closeModal('moLote');
+  saveDB(); updateBadges(); renderPendientes();
+  toast('Lote #'+num+' despachado con '+facturas.length+' facturas','ok');
+}
+
+// ════════════════════════════════════════
+// LOTES DESPACHADOS
+// ════════════════════════════════════════
+function renderLotes(){
+  const list=document.getElementById('lotes-list');
+  let rows=DB.lotes;
+  if(lotesFilter!=='todos') rows=rows.filter(l=>l.estado===lotesFilter);
+  if(!rows.length){ list.innerHTML='<div class="empty">No hay lotes en esta categoría</div>'; return; }
+
+  list.innerHTML=rows.map(l=>{
+    const ent=l.facturas.filter(f=>f.estado==='entregada').length;
+    const noEnt=l.facturas.filter(f=>f.estado==='no_entregada').length;
+    const enRuta=l.facturas.filter(f=>f.estado==='en_ruta').length;
+    const totalItems=l.facturas.reduce((a,f)=>a+sumCant(f.items||[]),0);
+    return `<div class="lote-card" id="lc-${l.id}">
+      <div class="lc-hdr" onclick="toggleCard('${l.id}')">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span style="font-family:var(--mono);font-size:16px;color:var(--gold);font-weight:500;">#${l.numero}</span>
+          <span style="font-size:13px;">${l.chofer}<span style="color:var(--text3);font-size:11px;"> / ${l.ayudante||'—'}</span></span>
+          <span class="chip">${l.vehiculo}</span>
+          <span style="font-size:12px;color:var(--text3);">${fmt(l.fecha)}</span>
+          ${statusBadge(l.estado)}
+          <span style="font-size:11px;color:var(--text3);">${l.facturas.length} facturas · ${totalItems} ítems <span style="color:var(--green);">${ent} entregadas</span>${noEnt?' · <span style="color:var(--red);">'+noEnt+' no ent.</span>':''}${enRuta?' · <span style="color:var(--blue);">'+enRuta+' en ruta</span>':''}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;" onclick="event.stopPropagation()">
+          ${l.estado==='en_ruta'?`
+            <button class="btn btn-green btn-sm btn-edit-only" onclick="accionEntrega('${l.id}','entregado')">✓ Entregado</button>
+            <button class="btn btn-amber btn-sm btn-edit-only" onclick="abrirParcial('${l.id}')">≈ Parcial</button>
+            <button class="btn btn-red btn-sm btn-edit-only" onclick="accionEntrega('${l.id}','no_entregado')">✗ No entregado</button>`:''}
+          <button class="btn btn-sm" onclick="imprimirLote('${l.id}')">🖨 Imprimir</button>
+          <button class="btn btn-sm btn-blue btn-edit-only" onclick="abrirEditarLote('${l.id}')">✎ Editar</button>
+          <button class="btn btn-sm btn-red btn-edit-only" onclick="eliminarLote('${l.id}')">🗑 Eliminar</button>
+          <span class="lc-arrow" onclick="toggleCard('${l.id}')">▼</span>
+        </div>
+      </div>
+      <div class="lc-body">
+        <div class="tw"><table>
+          <thead><tr><th>#Fact.</th><th>Cliente</th><th>Pago</th><th>Producto</th><th>Cant.</th><th>Estado</th></tr></thead>
+          <tbody>${l.facturas.map(f=>{
+            const items=f.items||[];
+            if(!items.length) return `<tr>
+              <td><span style="font-family:var(--mono);color:var(--gold);">${f.num}</span></td>
+              <td style="font-size:12px;">${f.cliente}</td>
+              <td>${payBadge(f.pago)}</td>
+              <td colspan="2" style="color:var(--text3);font-size:12px;">Sin ítems</td>
+              <td>${statusBadge(f.estado)}</td>
+            </tr>`;
+            // Primera fila con datos de factura, filas adicionales solo producto
+            return items.map((item,idx)=>`<tr>
+              ${idx===0?`<td rowspan="${items.length}" style="vertical-align:top;padding-top:10px;"><span style="font-family:var(--mono);color:var(--gold);">${f.num}</span></td>
+              <td rowspan="${items.length}" style="font-size:12px;vertical-align:top;padding-top:10px;max-width:160px;">${f.cliente}</td>
+              <td rowspan="${items.length}" style="vertical-align:top;padding-top:10px;">${payBadge(f.pago)}</td>`:''}
+              <td style="font-size:12px;color:var(--text2);">${item.producto}</td>
+              <td style="font-family:var(--mono);text-align:center;font-weight:600;">${item.cant}</td>
+              ${idx===0?`<td rowspan="${items.length}" style="vertical-align:top;padding-top:10px;">${statusBadge(f.estado)}</td>`:''}
+            </tr>`).join('');
+          }).join('')}</tbody>
+        </table></div>
+        <div style="margin-top:8px;font-size:11px;color:var(--text3);">Creado por: ${l.creadoPor||'—'} · Ruta: ${l.ruta||'—'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCard(id){
+  document.getElementById('lc-'+id)?.classList.toggle('expanded');
+}
+
+function filterLotes(f,el){
+  lotesFilter=f;
+  document.querySelectorAll('#page-lotes .tab').forEach(t=>t.classList.remove('active'));
+  el?.classList.add('active');
+  renderLotes();
+}
+
+// ════════════════════════════════════════
+// ELIMINAR LOTE
+// ════════════════════════════════════════
+function eliminarLote(loteId){
+  const lote=DB.lotes.find(l=>l.id===loteId);
+  if(!lote) return;
+  const tieneEntregadas=lote.facturas.some(f=>f.estado==='entregada');
+  if(tieneEntregadas){
+    if(!confirm(`El lote #${lote.numero} tiene facturas ya marcadas como entregadas. ¿Confirmas que deseas eliminarlo de todas formas? Las facturas no entregadas regresarán a pendientes.`)) return;
+  } else {
+    if(!confirm(`¿Eliminar el lote #${lote.numero} (${lote.chofer} · ${lote.facturas.length} facturas)? Las facturas regresarán a pendientes.`)) return;
+  }
+  // Devolver facturas no entregadas a pendientes
+  lote.facturas.filter(f=>f.estado!=='entregada').forEach(f=>{
+    DB.pendientes.push({ id:uid(), num:f.num, cliente:f.cliente, pago:f.pago, zona:f.zona||'', fechaIngreso:today(), motivo:'Lote #'+lote.numero+' eliminado', items:f.items||[] });
+  });
+  // Revertir movimientos de inventario de entregas de este lote
+  invDevolverStock(loteId, lote.facturas.filter(f=>f.estado==='entregada').map(f=>f.id));
+  // Liberar números de factura de las facturas que regresan a pendientes
+  lote.facturas.filter(f=>f.estado!=='entregada').forEach(f=>liberarNumero(f.num));
+  DB.lotes=DB.lotes.filter(l=>l.id!==loteId);
+  saveDB(); updateBadges(); renderLotes();
+  toast(`Lote #${lote.numero} eliminado. ${lote.facturas.filter(f=>f.estado!=='entregada').length} factura(s) regresaron a pendientes.`,'ok');
+}
+
+// ════════════════════════════════════════
+// EDITAR LOTE
+// ════════════════════════════════════════
+let _editLoteId=null;
+let _elPendSelIds=new Set();
+
+function abrirEditarLote(loteId){
+  const lote=DB.lotes.find(l=>l.id===loteId);
+  if(!lote) return;
+  _editLoteId=loteId;
+  _elPendSelIds=new Set();
+
+  document.getElementById('moEL-title').textContent='Editar lote #'+lote.numero;
+  document.getElementById('el_num').value=lote.numero;
+  document.getElementById('el_fecha').value=lote.fecha;
+  document.getElementById('el_veh').value=lote.vehiculo;
+  document.getElementById('el_chofer').value=lote.chofer;
+  document.getElementById('el_ayud').value=lote.ayudante||'';
+  document.getElementById('el_ruta').value=lote.ruta||'';
+  document.getElementById('el-pendientes-wrap').style.display='none';
+
+  renderElFacturas();
+  openModal('moEditarLote');
+}
+
+function renderElFacturas(){
+  const lote=DB.lotes.find(l=>l.id===_editLoteId);
+  if(!lote) return;
+  const el=document.getElementById('el-facturas-list');
+  if(!lote.facturas.length){
+    el.innerHTML='<div class="empty">Sin facturas — agrega desde pendientes</div>'; return;
+  }
+  el.innerHTML=lote.facturas.map(f=>{
+    const items=f.items||[];
+    const canRemove=f.estado!=='entregada'; // no se puede quitar si ya fue entregada
+    return `<div style="display:grid;grid-template-columns:70px 1fr 90px 1fr auto;gap:8px;padding:8px 12px;border-bottom:.5px solid var(--border);align-items:center;">
+      <span style="font-family:var(--mono);font-size:12px;color:var(--gold);">#${f.num}</span>
+      <span style="font-size:12px;font-weight:500;">${f.cliente}</span>
+      <span>${payBadge(f.pago)}</span>
+      <span style="font-size:11px;color:var(--text2);">${items.map(i=>i.producto+' ×'+i.cant).join(' · ')||'—'}</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        ${statusBadge(f.estado)}
+        ${canRemove?`<button class="btn btn-xs btn-red" onclick="quitarFacturaDeLote('${f.id}')">Quitar</button>`:'<span style="font-size:10px;color:var(--text3);">Entregada</span>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function quitarFacturaDeLote(factId){
+  const lote=DB.lotes.find(l=>l.id===_editLoteId);
+  if(!lote) return;
+  const f=lote.facturas.find(ff=>ff.id===factId);
+  if(!f) return;
+  if(f.estado==='entregada'){ toast('No se puede quitar una factura ya entregada','warn'); return; }
+  // Regresar a pendientes
+  DB.pendientes.push({ id:uid(), num:f.num, cliente:f.cliente, pago:f.pago, zona:f.zona||'', fechaIngreso:today(), motivo:'Quitada de lote #'+lote.numero, items:f.items||[] });
+  lote.facturas=lote.facturas.filter(ff=>ff.id!==factId);
+  toast('Factura #'+f.num+' regresó a pendientes','ok');
+  renderElFacturas();
+}
+
+function agregarFacturaDesdeEditLote(){
+  const lote=DB.lotes.find(l=>l.id===_editLoteId);
+  const numsEnLote=new Set((lote?.facturas||[]).map(f=>f.num));
+  const disponibles=DB.pendientes.filter(p=>!numsEnLote.has(p.num));
+  const wrap=document.getElementById('el-pendientes-wrap');
+  const list=document.getElementById('el-pendientes-list');
+  _elPendSelIds=new Set();
+  if(!disponibles.length){
+    list.innerHTML='<div class="empty">No hay facturas pendientes disponibles para agregar</div>';
+  } else {
+    list.innerHTML=disponibles.map(p=>{
+      const items=p.items||[];
+      return `<label class="cb-row" id="elcb-${p.id}">
+        <input type="checkbox" style="accent-color:var(--gold);width:15px;height:15px;" onchange="toggleElPend('${p.id}',this.checked);document.getElementById('elcb-${p.id}').classList.toggle('sel',this.checked)">
+        <div style="flex:1;display:grid;grid-template-columns:70px 1fr 90px 1fr;gap:8px;align-items:center;">
+          <span style="font-family:var(--mono);font-size:12px;color:var(--gold);">#${p.num}</span>
+          <span style="font-size:12px;">${p.cliente}</span>
+          <span>${payBadge(p.pago)}</span>
+          <span style="font-size:11px;color:var(--text2);">${items.map(i=>i.producto+' ×'+i.cant).join(' · ')||'—'}</span>
+        </div>
+      </label>`;
+    }).join('');
+  }
+  wrap.style.display='block';
+}
+
+function toggleElPend(id,checked){
+  if(checked) _elPendSelIds.add(id); else _elPendSelIds.delete(id);
+}
+
+function confirmarAgregarDesdePend(){
+  if(!_elPendSelIds.size){ toast('Selecciona al menos una factura','warn'); return; }
+  const lote=DB.lotes.find(l=>l.id===_editLoteId);
+  if(!lote) return;
+  const selFacts=DB.pendientes.filter(p=>_elPendSelIds.has(p.id));
+  selFacts.forEach(f=>{
+    lote.facturas.push({ id:f.id, num:f.num, cliente:f.cliente, pago:f.pago, zona:f.zona||'', items:f.items||[], estado:'en_ruta', fechaEntrega:null, motivoDevolucion:'' });
+  });
+  DB.pendientes=DB.pendientes.filter(p=>!_elPendSelIds.has(p.id));
+  _elPendSelIds=new Set();
+  document.getElementById('el-pendientes-wrap').style.display='none';
+  toast(selFacts.length+' factura(s) agregadas al lote','ok');
+  renderElFacturas();
+}
+
+function confirmarEditarLote(){
+  const lote=DB.lotes.find(l=>l.id===_editLoteId);
+  if(!lote) return;
+  const chofer=document.getElementById('el_chofer').value;
+  if(!chofer){ toast('El chofer es requerido','err'); return; }
+  lote.numero=parseInt(document.getElementById('el_num').value)||lote.numero;
+  lote.fecha=document.getElementById('el_fecha').value||lote.fecha;
+  lote.vehiculo=document.getElementById('el_veh').value;
+  lote.chofer=chofer;
+  lote.ayudante=document.getElementById('el_ayud').value||'';
+  lote.ruta=document.getElementById('el_ruta').value||'';
+  // Si el lote tiene facturas en_ruta aseguramos estado en_ruta
+  const tieneEnRuta=lote.facturas.some(f=>f.estado==='en_ruta');
+  const todasEntregadas=lote.facturas.every(f=>f.estado==='entregada');
+  const todasNoEnt=lote.facturas.every(f=>f.estado==='no_entregada');
+  if(todasEntregadas) lote.estado='entregado';
+  else if(todasNoEnt) lote.estado='no_entregado';
+  else if(tieneEnRuta) lote.estado='en_ruta';
+  else lote.estado='parcial';
+  closeModal('moEditarLote');
+  saveDB(); updateBadges(); renderLotes();
+  toast('Lote #'+lote.numero+' actualizado','ok');
+}
+
+// ════════════════════════════════════════
+// IMPRESIÓN DE LOTE — PLANIFICACIÓN DE RUTA
+// ════════════════════════════════════════
+function imprimirLote(loteId){
+  const lote=DB.lotes.find(l=>l.id===loteId);
+  if(!lote) return;
+
+  // Construir resumen de productos (suma total por producto en todo el lote)
+  const resumen={};
+  lote.facturas.forEach(f=>(f.items||[]).forEach(item=>{
+    resumen[item.producto]=(resumen[item.producto]||0)+(item.cant||0);
+  }));
+
+  // Filas de detalle: una fila por ítem (número factura se repite por cada ítem = igual que el Excel)
+  const filas=[];
+  lote.facturas.forEach(f=>{
+    const items=f.items||[];
+    if(!items.length){
+      filas.push({ num:f.num, cliente:f.cliente, pago:f.pago, producto:'—', cant:'—' });
+    } else {
+      items.forEach(item=>{
+        filas.push({ num:f.num, cliente:f.cliente, pago:f.pago, producto:item.producto, cant:item.cant });
+      });
+    }
+  });
+
+  const estadoLabel={ en_ruta:'EN RUTA', entregado:'ENTREGADO', parcial:'ENTREGA PARCIAL', no_entregado:'NO ENTREGADO' };
+
+  const html=`<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Planificación de Ruta — Lote #${lote.numero}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:Arial,sans-serif;font-size:10px;color:#000;background:#fff;}
+  @page{size:letter portrait;margin:11mm 9mm 9mm 9mm;}
+
+  /* HEADER */
+  .doc-header{border:1.5px solid #000;margin-bottom:3px;}
+  .doc-title{font-size:13px;font-weight:700;text-align:center;padding:5px 8px;border-bottom:1.5px solid #000;letter-spacing:.06em;text-transform:uppercase;}
+  .header-body{display:grid;grid-template-columns:1fr 210px;}
+  .header-left{padding:4px 8px;border-right:1px solid #888;}
+  .header-right{padding:4px 8px;}
+  .header-field{display:flex;gap:5px;margin-bottom:2.5px;align-items:baseline;}
+  .header-label{font-size:8px;font-weight:700;color:#000;text-transform:uppercase;letter-spacing:.05em;min-width:65px;}
+  .header-val{font-size:10px;font-weight:600;color:#000;}
+  .estado-txt{font-size:8.5px;font-weight:700;border:1px solid #000;padding:1px 6px;display:inline-block;letter-spacing:.06em;}
+
+  /* TABLA PRINCIPAL */
+  .main-table{width:100%;border-collapse:collapse;margin-bottom:3px;}
+  .main-table th{
+    background:#000;color:#fff;
+    font-size:8.5px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.05em;
+    padding:4px 5px;border:1px solid #000;text-align:left;
+  }
+  .main-table td{
+    padding:2.5px 5px;border:1px solid #aaa;
+    font-size:9.5px;vertical-align:middle;line-height:1.2;
+  }
+  .main-table tbody tr:nth-child(even) td{background:#f2f2f2;}
+  .num-col{font-family:monospace;font-weight:700;color:#000;white-space:nowrap;}
+  .cant-col{font-family:monospace;font-weight:700;text-align:center;font-size:10.5px;}
+  .pago-col{font-size:8px;font-weight:700;padding:1px 4px;border:1px solid #555;display:inline-block;white-space:nowrap;background:#e8e8e8;color:#000;}
+
+  /* RESUMEN */
+  .resumen-wrap{display:flex;gap:0;margin-top:5px;}
+  .resumen-table{width:52%;border-collapse:collapse;}
+  .resumen-table th{background:#000;color:#fff;font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:4px 6px;border:1px solid #000;text-align:left;}
+  .resumen-table td{padding:2.5px 6px;border:1px solid #aaa;font-size:9.5px;}
+  .resumen-table tbody tr:nth-child(even) td{background:#f2f2f2;}
+  .resumen-total td{background:#ddd!important;font-weight:700;border-top:1.5px solid #000;}
+  .resumen-right{width:48%;padding-left:10px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;}
+
+  /* FIRMAS */
+  .firma-block{border-top:1px solid #000;padding-top:3px;font-size:8.5px;color:#000;text-align:center;}
+
+  /* PENDIENTES BOX */
+  .pend-box{border:1px solid #666;padding:5px 8px;font-size:8.5px;color:#000;text-align:center;min-height:48px;}
+  .pend-box-title{font-weight:700;margin-bottom:4px;font-size:8px;text-transform:uppercase;letter-spacing:.04em;}
+
+  @media print{
+    body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <div class="doc-title">PLANIFICACIÓN DE RUTA</div>
+  <div class="header-body">
+    <div class="header-left">
+      <div class="header-field"><span class="header-label">RNC</span><span class="header-val">131-45368-6</span></div>
+      <div class="header-field"><span class="header-label">Dirección</span><span class="header-val">Calle Palma Cana, Punta Cana Village, La Altagracia</span></div>
+      <div class="header-field"><span class="header-label">Fecha</span><span class="header-val">${fmt(lote.fecha)}</span></div>
+      <div class="header-field"><span class="header-label">Lote / Doc.</span><span class="header-val">#${lote.numero}</span></div>
+      <div class="header-field"><span class="header-label">Ruta</span><span class="header-val">${lote.ruta||'—'}</span></div>
+    </div>
+    <div class="header-right">
+      <div class="header-field"><span class="header-label">Chofer</span><span class="header-val">${lote.chofer}</span></div>
+      <div class="header-field"><span class="header-label">Ayudante</span><span class="header-val">${lote.ayudante||'—'}</span></div>
+      <div class="header-field"><span class="header-label">Vehículo</span><span class="header-val">${lote.vehiculo}</span></div>
+      <div class="header-field"><span class="header-label">Ficha</span><span class="header-val">${lote.ficha||lote.vehiculo}</span></div>
+      <div class="header-field"><span class="header-label">Estado</span><span class="estado-txt">${estadoLabel[lote.estado]||lote.estado.toUpperCase()}</span></div>
+    </div>
+  </div>
+</div>
+
+<table class="main-table">
+  <thead>
+    <tr>
+      <th style="width:9%;">NUM:FT</th>
+      <th style="width:34%;">NOMBRE CLIENTE</th>
+      <th style="width:10%;">FORM PAGO</th>
+      <th style="width:38%;">NOMBRE DEL PRODUCTO</th>
+      <th style="width:9%;">CANT.</th>
+    </tr>
+  </thead>
+  <tbody>
+    ${filas.map(r=>`<tr>
+      <td class="num-col">${r.num}</td>
+      <td>${r.cliente}</td>
+      <td><span class="pago-col">${r.pago}</span></td>
+      <td>${r.producto}</td>
+      <td class="cant-col">${r.cant}</td>
+    </tr>`).join('')}
+  </tbody>
+</table>
+
+<div class="resumen-wrap">
+  <table class="resumen-table">
+    <thead>
+      <tr>
+        <th>NOMBRE DEL PRODUCTO</th>
+        <th style="text-align:center;width:70px;">CANT. TOTAL</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${Object.entries(resumen).map(([prod,cant])=>`<tr>
+        <td>${prod}</td>
+        <td style="font-family:monospace;font-weight:700;text-align:center;">${cant}</td>
+      </tr>`).join('')}
+      <tr class="resumen-total">
+        <td>SUMA TOTAL</td>
+        <td style="font-family:monospace;text-align:center;">${Object.values(resumen).reduce((a,v)=>a+v,0)}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="resumen-right">
+    <div class="firma-block"><div style="margin-bottom:20px;"></div>RECIBIDO POR</div>
+    <div class="firma-block"><div style="margin-bottom:20px;"></div>ENTREGADO POR</div>
+    <div class="pend-box">
+      <div class="pend-box-title">NÚMERO DE FACTURA PENDIENTE POR ENTREGAR</div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:5px;font-size:7.5px;color:#555;text-align:right;">
+  Generado: ${new Date().toLocaleString('es-DO')} · ${currentUser.name} · Cervecería Punta Cana
+</div>
+</body>
+</html>`;
+
+  const w=window.open('','_blank','width=900,height=700');
+  w.document.write(html);
+  w.document.close();
+  w.onload=()=>{ w.focus(); w.print(); };
+}
+
+// ════════════════════════════════════════
+// ACCIONES DE ENTREGA
+// ════════════════════════════════════════
+function accionEntrega(loteId, accion){
+  if(!currentUser.canEdit){ toast('Acceso de solo lectura','warn'); return; }
+  const lote=DB.lotes.find(l=>l.id===loteId);
+  if(!lote) return;
+
+  if(accion==='entregado'){
+    lote.estado='entregado';
+    lote.facturas.forEach(f=>{ f.estado='entregada'; f.fechaEntrega=today(); });
+    invDescontarEntregas(loteId, lote.facturas.map(f=>f.id));
+    toast('Lote #'+lote.numero+' entregado completo ✓','ok');
+  } else {
+    lote.estado='no_entregado';
+    lote.facturas.forEach(f=>{
+      f.estado='no_entregada'; f.motivoDevolucion='No entregado — lote completo';
+      // Devolver a pendientes
+      DB.pendientes.push({ id:uid(), num:f.num, cliente:f.cliente, pago:f.pago, zona:f.zona||'', fechaIngreso:today(), motivo:'Dev. lote #'+lote.numero, items:f.items||[] });
+    });
+    invDevolverStock(loteId, lote.facturas.map(f=>f.id));
+    toast('Lote #'+lote.numero+': '+lote.facturas.length+' facturas regresaron a pendientes','ok');
+  }
+  saveDB(); updateBadges(); renderLotes();
+}
+
+// ════════════════════════════════════════
+// ENTREGA PARCIAL
+// ════════════════════════════════════════
+function abrirParcial(loteId){
+  parcialLoteId=loteId;
+  const lote=DB.lotes.find(l=>l.id===loteId);
+  if(!lote) return;
+  document.getElementById('parcial-title').textContent='Entrega parcial — Lote #'+lote.numero+' · '+lote.chofer;
+
+  document.getElementById('parcial-list').innerHTML=lote.facturas.map(f=>{
+    const items=f.items||[];
+    return `<label class="cb-row sel" id="pcb-${f.id}">
+      <input type="checkbox" id="pchk-${f.id}" checked style="accent-color:var(--gold);width:15px;height:15px;" onchange="document.getElementById('pcb-${f.id}').classList.toggle('sel',this.checked)">
+      <div style="flex:1;">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:3px;">
+          <span style="font-family:var(--mono);font-size:12px;color:var(--gold);">#${f.num}</span>
+          <span style="font-size:12px;font-weight:500;">${f.cliente}</span>
+          ${payBadge(f.pago)}
+        </div>
+        <div style="font-size:11px;color:var(--text2);">${items.map(i=>`${i.producto} ×${i.cant}`).join(' · ')}</div>
+      </div>
+    </label>`;
+  }).join('');
+  openModal('moParcial');
+}
+
+function confirmarParcial(){
+  const lote=DB.lotes.find(l=>l.id===parcialLoteId);
+  if(!lote) return;
+  let ent=0,dev=0;
+  const idsEntregadas=[], idsDevueltas=[];
+  lote.facturas.forEach(f=>{
+    const chk=document.getElementById('pchk-'+f.id);
+    if(chk?.checked){ f.estado='entregada'; f.fechaEntrega=today(); ent++; idsEntregadas.push(f.id); }
+    else {
+      f.estado='no_entregada'; f.motivoDevolucion='Entrega parcial';
+      DB.pendientes.push({ id:uid(), num:f.num, cliente:f.cliente, pago:f.pago, zona:f.zona||'', fechaIngreso:today(), motivo:'Dev. parcial lote #'+lote.numero, items:f.items||[] });
+      dev++; idsDevueltas.push(f.id);
+    }
+  });
+  lote.estado = dev===lote.facturas.length?'no_entregado':ent===lote.facturas.length?'entregado':'parcial';
+  if(idsEntregadas.length) invDescontarEntregas(lote.id, idsEntregadas);
+  if(idsDevueltas.length)  invDevolverStock(lote.id, idsDevueltas);
+  closeModal('moParcial');
+  saveDB(); updateBadges(); renderLotes();
+  toast(`Parcial: ${ent} entregadas, ${dev} a pendientes`,'ok');
+}
+
+// ════════════════════════════════════════
+// INVENTARIO — MÓDULO COMPLETO
+// ════════════════════════════════════════
+
+// DB.inventario = [{ id, nombre, stockFisico, stockMinimo, notas, fechaUltimoConteo }]
+// DB.invMovimientos = [{ id, fecha, tipo, producto, cantidad, referencia, usuario, notas }]
+// tipos: 'entrada','salida','entrega','devolucion','correccion','conteo_fisico'
+
+function getStockActual(nombreProd){
+  const prod = DB.inventario.find(p=>p.nombre===nombreProd);
+  if(!prod) return null;
+  const base = prod.stockFisico || 0;
+  // Sumar movimientos posteriores al conteo físico
+  const fechaBase = prod.fechaUltimoConteo || '1970-01-01';
+  let delta = 0;
+  (DB.invMovimientos||[]).forEach(m=>{
+    if(m.producto !== nombreProd) return;
+    if(m.fecha < fechaBase) return;
+    if(m.tipo==='conteo_fisico') return; // el conteo ya está en stockFisico
+    if(m.tipo==='entrada') delta += m.cantidad;
+    else if(m.tipo==='salida'||m.tipo==='entrega') delta -= m.cantidad;
+    else if(m.tipo==='devolucion') delta += m.cantidad;
+    else if(m.tipo==='correccion') delta += m.cantidad; // puede ser negativo
+  });
+  return base + delta;
+}
+
+function getMovimientosDespacho(nombreProd){
+  // Calcula despachado, entregado, en ruta, devuelto desde lotes (solo hoy o rango reciente)
+  const r={despachado:0,entregado:0,enRuta:0,devuelto:0};
+  DB.lotes.forEach(l=>l.facturas.forEach(f=>{
+    (f.items||[]).forEach(item=>{
+      if(item.producto!==nombreProd) return;
+      r.despachado += item.cant||0;
+      if(f.estado==='entregada') r.entregado += item.cant||0;
+      else if(f.estado==='en_ruta') r.enRuta += item.cant||0;
+      else if(f.estado==='no_entregada') r.devuelto += item.cant||0;
+    });
+  }));
+  return r;
+}
+
+function renderInventario(){
+  if(!DB.inventario) DB.inventario=[];
+  if(!DB.invMovimientos) DB.invMovimientos=[];
+
+  // Auto-agregar productos nuevos detectados en lotes que no están en inventario
+  const prodEnLotes=new Set();
+  DB.lotes.forEach(l=>l.facturas.forEach(f=>(f.items||[]).forEach(i=>{ if(i.producto) prodEnLotes.add(i.producto); })));
+  DB.pendientes.forEach(p=>(p.items||[]).forEach(i=>{ if(i.producto) prodEnLotes.add(i.producto); }));
+  prodEnLotes.forEach(p=>{ if(!DB.inventario.find(x=>x.nombre===p)) {
+    DB.inventario.push({ id:uid(), nombre:p, stockFisico:0, stockMinimo:0, notas:'', fechaUltimoConteo:null });
+  }});
+
+  const al=document.getElementById('inv-alerta');
+  const alertas=DB.inventario.filter(p=>p.stockMinimo>0&&getStockActual(p.nombre)<p.stockMinimo);
+  al.innerHTML=alertas.length?`<div class="alert al-red" style="margin-bottom:12px;">⚠ ${alertas.length} producto(s) por debajo del stock mínimo: ${alertas.map(p=>'<strong>'+p.nombre+'</strong>').join(', ')}</div>`:'';
+
+  // Métricas
+  const totalProds=DB.inventario.length;
+  const bajosStock=alertas.length;
+  const totalEnRuta=DB.inventario.reduce((a,p)=>a+getMovimientosDespacho(p.nombre).enRuta,0);
+  const totalStock=DB.inventario.reduce((a,p)=>a+(getStockActual(p.nombre)||0),0);
+  document.getElementById('inv-metrics').innerHTML=`
+    <div class="m-card"><div class="m-label">Productos en catálogo</div><div class="m-val gold">${totalProds}</div></div>
+    <div class="m-card"><div class="m-label">Stock total (unidades)</div><div class="m-val gold">${totalStock}</div></div>
+    <div class="m-card"><div class="m-label">Unidades en ruta</div><div class="m-val blue">${totalEnRuta}</div></div>
+    <div class="m-card"><div class="m-label">Bajo stock mínimo</div><div class="m-val ${bajosStock?'red':'green'}">${bajosStock}</div></div>`;
+
+  // Último conteo
+  const ultConteos=DB.inventario.filter(p=>p.fechaUltimoConteo).map(p=>p.fechaUltimoConteo).sort().reverse();
+  document.getElementById('inv-ultimo-conteo').textContent=ultConteos.length?fmt(ultConteos[0]):'Sin conteo registrado';
+
+  // Tabla principal
+  const tbody=document.getElementById('inv-stock-tbody');
+  if(!DB.inventario.length){
+    tbody.innerHTML='<tr><td colspan="10"><div class="empty">Sin productos. Agrega el primero con "+ Producto".</div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML=DB.inventario.map(p=>{
+    const mov=getMovimientosDespacho(p.nombre);
+    const stockActual=getStockActual(p.nombre)||0;
+    // Diferencia = stock actual - stock esperado lógico (stockFisico - entregado + devuelto)
+    const stockEsperado=(p.stockFisico||0) - mov.entregado + mov.devuelto;
+    const diff=stockActual - stockEsperado;
+    const bajo=p.stockMinimo>0&&stockActual<p.stockMinimo;
+    return `<tr style="background:${bajo?'rgba(224,82,82,.06)':''}">
+      <td style="font-weight:600;">${p.nombre}${p.stockMinimo>0?`<br><span style="font-size:10px;color:var(--text3);">Mín: ${p.stockMinimo}</span>`:''}</td>
+      <td style="font-family:var(--mono);text-align:center;color:var(--text2);">${p.stockFisico||0}</td>
+      <td style="font-family:var(--mono);text-align:center;color:var(--amber);">${mov.despachado}</td>
+      <td style="font-family:var(--mono);text-align:center;color:var(--green);">${mov.entregado}</td>
+      <td style="font-family:var(--mono);text-align:center;color:var(--blue);">${mov.enRuta}</td>
+      <td style="font-family:var(--mono);text-align:center;">${mov.devuelto}</td>
+      <td style="font-family:var(--mono);text-align:center;font-size:16px;font-weight:700;color:${bajo?'var(--red)':stockActual>0?'var(--green)':'var(--text3)'};">${stockActual}</td>
+      <td style="font-size:11px;text-align:center;color:var(--text3);">${p.fechaUltimoConteo?fmt(p.fechaUltimoConteo):'—'}</td>
+      <td style="text-align:center;">
+        ${diff===0?'<span class="badge bg-green">OK</span>':diff>0?`<span class="badge bg-amber">+${diff}</span>`:`<span class="badge bg-red">${diff}</span>`}
+      </td>
+      <td class="btn-edit-only" style="display:flex;gap:4px;white-space:nowrap;">
+        <button class="btn btn-xs btn-blue" onclick="abrirAjuste('${p.id}')">Ajustar</button>
+        <button class="btn btn-xs" onclick="editarProductoInv('${p.id}')">✎</button>
+        <button class="btn btn-xs btn-red" onclick="eliminarProductoInv('${p.id}')">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Historial
+  renderHistorialInv();
+}
+
+function renderHistorialInv(){
+  const tbody=document.getElementById('inv-mov-tbody');
+  const movs=[...(DB.invMovimientos||[])].reverse().slice(0,80);
+  if(!movs.length){ tbody.innerHTML='<tr><td colspan="7"><div class="empty">Sin movimientos registrados</div></td></tr>'; return; }
+  const tipoBadge=t=>{
+    const m={entrada:'<span class="badge bg-green">Entrada</span>',salida:'<span class="badge bg-red">Salida</span>',entrega:'<span class="badge bg-green">Entrega</span>',devolucion:'<span class="badge bg-blue">Devolución</span>',correccion:'<span class="badge bg-amber">Corrección</span>',conteo_fisico:'<span class="badge bg-gray">Conteo físico</span>'};
+    return m[t]||`<span class="badge bg-gray">${t}</span>`;
+  };
+  tbody.innerHTML=movs.map(m=>`<tr>
+    <td style="font-family:var(--mono);font-size:11px;color:var(--text3);">${fmt(m.fecha)}</td>
+    <td>${tipoBadge(m.tipo)}</td>
+    <td style="font-weight:500;">${m.producto}</td>
+    <td style="font-family:var(--mono);text-align:center;color:${m.tipo==='salida'||m.tipo==='entrega'?'var(--red)':'var(--green)'};">${m.tipo==='salida'||m.tipo==='entrega'?'-':'+'} ${Math.abs(m.cantidad)}</td>
+    <td style="font-size:11px;color:var(--text2);">${m.referencia||'—'}</td>
+    <td style="font-size:11px;color:var(--text3);">${m.usuario||'—'}</td>
+    <td style="font-size:11px;color:var(--text3);">${m.notas||'—'}</td>
+  </tr>`).join('');
+}
+
+function toggleHistorial(){
+  const b=document.getElementById('inv-historial-body');
+  b.style.display=b.style.display==='none'?'block':'none';
+}
+
+// ── AGREGAR / EDITAR PRODUCTO ──
+let _editInvProdId=null;
+function abrirAgregarProducto(){
+  _editInvProdId=null;
+  document.getElementById('moInvProd-title').textContent='Agregar producto al inventario';
+  ['invp-nombre','invp-stock','invp-minimo','invp-notas'].forEach(x=>document.getElementById(x).value='');
+  openModal('moInvProducto');
+}
+function editarProductoInv(id){
+  const p=DB.inventario.find(x=>x.id===id); if(!p) return;
+  _editInvProdId=id;
+  document.getElementById('moInvProd-title').textContent='Editar: '+p.nombre;
+  document.getElementById('invp-nombre').value=p.nombre;
+  document.getElementById('invp-stock').value=p.stockFisico||0;
+  document.getElementById('invp-minimo').value=p.stockMinimo||0;
+  document.getElementById('invp-notas').value=p.notas||'';
+  openModal('moInvProducto');
+}
+function guardarProductoInv(){
+  const nombre=document.getElementById('invp-nombre').value.trim();
+  const stock=parseInt(document.getElementById('invp-stock').value)||0;
+  const minimo=parseInt(document.getElementById('invp-minimo').value)||0;
+  const notas=document.getElementById('invp-notas').value.trim();
+  if(!nombre){ toast('El nombre del producto es requerido','err'); return; }
+  if(_editInvProdId){
+    const p=DB.inventario.find(x=>x.id===_editInvProdId);
+    if(p){ const old=p.stockFisico; p.nombre=nombre; p.stockFisico=stock; p.stockMinimo=minimo; p.notas=notas;
+      if(old!==stock){ p.fechaUltimoConteo=today();
+        DB.invMovimientos.push({ id:uid(),fecha:today(),tipo:'correccion',producto:nombre,cantidad:stock-old,referencia:'Edición manual',usuario:currentUser.name,notas:'Ajuste desde edición de producto' }); }
+    }
+    toast('Producto actualizado','ok');
+  } else {
+    if(DB.inventario.find(x=>x.nombre===nombre)){ toast('Ese producto ya existe en el inventario','err'); return; }
+    DB.inventario.push({ id:uid(), nombre, stockFisico:stock, stockMinimo:minimo, notas, fechaUltimoConteo:today() });
+    DB.invMovimientos.push({ id:uid(),fecha:today(),tipo:'conteo_fisico',producto:nombre,cantidad:stock,referencia:'Alta inicial',usuario:currentUser.name,notas:'Producto creado manualmente' });
+    toast('Producto '+nombre+' agregado','ok');
+  }
+  closeModal('moInvProducto');
+  saveDB(); renderInventario();
+}
+function eliminarProductoInv(id){
+  const p=DB.inventario.find(x=>x.id===id);
+  if(!p||!confirm('¿Eliminar "'+p.nombre+'" del inventario? El historial de movimientos se conserva.')) return;
+  DB.inventario=DB.inventario.filter(x=>x.id!==id);
+  saveDB(); renderInventario(); toast('Producto eliminado','ok');
+}
+
+// ── AJUSTE INDIVIDUAL ──
+let _ajusteInvId=null;
+function abrirAjuste(id){
+  const p=DB.inventario.find(x=>x.id===id); if(!p) return;
+  _ajusteInvId=id;
+  document.getElementById('moAjuste-title').textContent='Ajuste: '+p.nombre;
+  document.getElementById('ajuste-info').innerHTML=`
+    <div style="display:flex;gap:16px;align-items:center;">
+      <div><div style="font-size:10px;color:var(--text3);">Stock actual</div><div style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--gold);">${getStockActual(p.nombre)}</div></div>
+      <div style="color:var(--text3);">${p.nombre}</div>
+    </div>`;
+  document.getElementById('aj-cant').value='';
+  document.getElementById('aj-motivo').value='';
+  document.getElementById('aj-tipo').value='entrada';
+  openModal('moAjuste');
+}
+function confirmarAjuste(){
+  const p=DB.inventario.find(x=>x.id===_ajusteInvId); if(!p) return;
+  const tipo=document.getElementById('aj-tipo').value;
+  const cant=parseInt(document.getElementById('aj-cant').value)||0;
+  const motivo=document.getElementById('aj-motivo').value.trim();
+  if(cant<=0){ toast('Ingresa una cantidad válida','err'); return; }
+  const cantFinal=tipo==='salida'?-cant:cant;
+  // Si es corrección actualiza el stockFísico directamente
+  if(tipo==='correccion'){
+    p.stockFisico=(p.stockFisico||0)+cantFinal;
+    p.fechaUltimoConteo=today();
+  }
+  DB.invMovimientos.push({ id:uid(),fecha:today(),tipo,producto:p.nombre,cantidad:cantFinal,referencia:motivo||'Ajuste manual',usuario:currentUser.name,notas:'' });
+  closeModal('moAjuste');
+  saveDB(); renderInventario(); toast('Ajuste registrado para '+p.nombre,'ok');
+}
+
+// ── CONTEO FÍSICO MASIVO ──
+function abrirConteoFisico(){
+  if(!DB.inventario||!DB.inventario.length){ toast('Primero agrega productos al inventario','warn'); return; }
+  document.getElementById('conteo-rows').innerHTML=DB.inventario.map(p=>`
+    <div style="display:grid;grid-template-columns:1fr 100px 80px;gap:8px;margin-bottom:8px;align-items:center;padding:8px 0;border-bottom:.5px solid var(--border);">
+      <div>
+        <div style="font-weight:600;font-size:13px;">${p.nombre}</div>
+        <div style="font-size:11px;color:var(--text3);">Stock actual en sistema: <span style="font-family:var(--mono);color:var(--gold);">${getStockActual(p.nombre)}</span></div>
+      </div>
+      <div class="fg">
+        <label class="fl">Conteo físico</label>
+        <input class="fi fi-sm" type="number" min="0" id="cf-${p.id}" placeholder="0" value="${getStockActual(p.nombre)||0}">
+      </div>
+      <div id="cf-diff-${p.id}" style="font-family:var(--mono);font-size:13px;text-align:center;color:var(--text3);">—</div>
+    </div>`).join('');
+  // Listeners para mostrar diferencia en tiempo real
+  DB.inventario.forEach(p=>{
+    const el=document.getElementById('cf-'+p.id);
+    el?.addEventListener('input',()=>{
+      const v=parseInt(el.value)||0;
+      const diff=v-getStockActual(p.nombre);
+      const d=document.getElementById('cf-diff-'+p.id);
+      d.textContent=(diff>=0?'+':'')+diff;
+      d.style.color=diff===0?'var(--green)':diff>0?'var(--blue)':'var(--red)';
+    });
+  });
+  openModal('moConteoFisico');
+}
+function confirmarConteoFisico(){
+  let cambios=0;
+  DB.inventario.forEach(p=>{
+    const el=document.getElementById('cf-'+p.id);
+    if(!el) return;
+    const nuevoStock=parseInt(el.value)||0;
+    const anterior=getStockActual(p.nombre)||0;
+    const diff=nuevoStock-anterior;
+    p.stockFisico=nuevoStock;
+    p.fechaUltimoConteo=today();
+    DB.invMovimientos.push({ id:uid(),fecha:today(),tipo:'conteo_fisico',producto:p.nombre,cantidad:diff,referencia:'Conteo físico '+today(),usuario:currentUser.name,notas:`Anterior: ${anterior} → Nuevo: ${nuevoStock}` });
+    if(diff!==0) cambios++;
+  });
+  closeModal('moConteoFisico');
+  saveDB(); renderInventario();
+  toast(`Conteo registrado. ${cambios} producto(s) ajustado(s).`,'ok');
+}
+
+// ── HOOK: descontar inventario al marcar entrega ──
+// Se llama desde accionEntrega y confirmarParcial
+function invDescontarEntregas(loteId, idsEntregadas){
+  if(!DB.inventario||!DB.inventario.length) return;
+  const lote=DB.lotes.find(l=>l.id===loteId); if(!lote) return;
+  lote.facturas.filter(f=>idsEntregadas.includes(f.id)).forEach(f=>{
+    (f.items||[]).forEach(item=>{
+      const p=DB.inventario.find(x=>x.nombre===item.producto);
+      if(p){
+        DB.invMovimientos.push({ id:uid(),fecha:today(),tipo:'entrega',producto:item.producto,cantidad:item.cant,referencia:`Lote #${lote.numero} · Fact. #${f.num}`,usuario:currentUser.name,notas:'' });
+      }
+    });
+  });
+}
+function invDevolverStock(loteId, idsDevueltas){
+  if(!DB.inventario||!DB.inventario.length) return;
+  const lote=DB.lotes.find(l=>l.id===loteId); if(!lote) return;
+  lote.facturas.filter(f=>idsDevueltas.includes(f.id)).forEach(f=>{
+    (f.items||[]).forEach(item=>{
+      const p=DB.inventario.find(x=>x.nombre===item.producto);
+      if(p){
+        DB.invMovimientos.push({ id:uid(),fecha:today(),tipo:'devolucion',producto:item.producto,cantidad:item.cant,referencia:`Dev. lote #${lote.numero} · Fact. #${f.num}`,usuario:currentUser.name,notas:'No entregada — regresa a stock' });
+      }
+    });
+  });
+}
+
+// ── IMPRESIÓN DE INVENTARIO ──
+function imprimirInventario(){
+  if(!DB.inventario||!DB.inventario.length){ toast('No hay productos en el inventario','warn'); return; }
+  const fecha=new Date().toLocaleDateString('es-DO',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const filas=DB.inventario.map(p=>{
+    const mov=getMovimientosDespacho(p.nombre);
+    const stock=getStockActual(p.nombre)||0;
+    const bajo=p.stockMinimo>0&&stock<p.stockMinimo;
+    return `<tr>
+      <td style="font-weight:600;">${p.nombre}</td>
+      <td style="text-align:center;font-family:monospace;font-size:13px;font-weight:700;${bajo?'color:#c00;':'color:#000;'}">${stock}</td>
+      <td style="text-align:center;font-family:monospace;">${mov.enRuta}</td>
+      <td style="text-align:center;font-family:monospace;">${mov.entregado}</td>
+      <td style="text-align:center;font-family:monospace;color:#555;">${p.stockMinimo||'—'}</td>
+      <td style="text-align:center;font-size:10px;">${p.fechaUltimoConteo?fmt(p.fechaUltimoConteo):'—'}</td>
+      <td>${bajo?'⚠ BAJO MÍNIMO':stock===0?'AGOTADO':''}</td>
+    </tr>`;
+  }).join('');
+  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Inventario CPC — ${today()}</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:Arial,sans-serif;font-size:11px;color:#000;padding:18px;}
+    @page{size:letter portrait;margin:12mm 10mm;}
+    h1{font-size:16px;font-weight:700;margin-bottom:2px;}
+    .sub{font-size:11px;color:#444;margin-bottom:14px;}
+    table{width:100%;border-collapse:collapse;}
+    th{background:#000;color:#fff;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:5px 7px;border:1px solid #000;text-align:left;}
+    td{padding:4px 7px;border:1px solid #ccc;vertical-align:middle;}
+    tr:nth-child(even) td{background:#f4f4f4;}
+    .total-row td{background:#ddd!important;font-weight:700;border-top:1.5px solid #000;}
+    .firma-area{display:flex;justify-content:space-between;margin-top:30px;}
+    .firma{border-top:1px solid #000;width:200px;padding-top:5px;font-size:10px;text-align:center;}
+    @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+  </style></head><body>
+  <h1>Cervecería Punta Cana — Inventario de Productos</h1>
+  <div class="sub">Generado: ${fecha} · Preparado por: ${currentUser.name}</div>
+  <table>
+    <thead><tr><th>Producto</th><th style="text-align:center;">Stock Actual</th><th style="text-align:center;">En Ruta</th><th style="text-align:center;">Entregado Hoy</th><th style="text-align:center;">Mínimo</th><th style="text-align:center;">Último Conteo</th><th>Alerta</th></tr></thead>
+    <tbody>${filas}</tbody>
+    <tfoot><tr class="total-row"><td>TOTAL</td><td style="text-align:center;font-family:monospace;">${DB.inventario.reduce((a,p)=>a+(getStockActual(p.nombre)||0),0)}</td><td colspan="5"></td></tr></tfoot>
+  </table>
+  <div class="firma-area">
+    <div class="firma">Preparado por</div>
+    <div class="firma">Verificado por</div>
+    <div class="firma">Fecha próximo conteo</div>
+  </div>
+  </body></html>`;
+  const w=window.open('','_blank','width=850,height=650');
+  w.document.write(html); w.document.close();
+  w.onload=()=>{ w.focus(); w.print(); };
+}
+
+// ════════════════════════════════════════
+// CONTADO
+// ════════════════════════════════════════
+function getContadoPendTransf(){
+  const r=[];
+  DB.lotes.forEach(l=>l.facturas.forEach(f=>{
+    // Solo facturas contado entregadas conforme y sin transferir
+    if(f.pago==='CONTADO'&&(f.estado==='entregada'||f.contadoEstado==='entregada_conforme')&&!f.transferidaCobros)
+      r.push({...f,loteNum:l.numero,loteId:l.id,chofer:l.chofer,fechaLote:l.fecha});
+  }));
+  return r;
+}
+
+function renderContado(){
+  const tbody=document.getElementById('cont-tbody');
+  const rows=[];
+  DB.lotes.forEach(lote=>lote.facturas.forEach(f=>{
+    if(f.pago!=='CONTADO') return;
+    const cs=f.contadoEstado||f.estado; // contadoEstado tiene precedencia
+    const match=contadoFilter==='todas'||
+      (contadoFilter==='en_ruta'&&f.estado==='en_ruta')||
+      (contadoFilter==='entregada_conforme'&&(cs==='entregada_conforme'||cs==='entregada')&&!f.transferidaCobros)||
+      (contadoFilter==='pendiente_saldo'&&cs==='pendiente_saldo')||
+      (contadoFilter==='no_entregada'&&(cs==='no_entregada'||f.estado==='no_entregada'))||
+      (contadoFilter==='transferida'&&f.transferidaCobros);
+    if(!match) return;
+    const items=f.items||[];
+    const prodList=items.map(i=>`${i.producto} ×${i.cant}`).join('<br>');
+    const monto=sumMonto(items);
+
+    let estadoBadge='';
+    if(f.estado==='en_ruta') estadoBadge='<span class="badge bg-blue">En ruta</span>';
+    else if(cs==='pendiente_saldo') estadoBadge='<span class="badge bg-amber">Pend. saldo</span>';
+    else if(cs==='no_entregada'||f.estado==='no_entregada') estadoBadge='<span class="badge bg-red">No entregada</span>';
+    else if(f.transferidaCobros) estadoBadge='<span class="badge bg-green">Transferida</span>';
+    else if(cs==='entregada_conforme'||cs==='entregada') estadoBadge='<span class="badge bg-green">Conf. entregada</span>';
+    else estadoBadge=`<span class="badge bg-gray">${cs||'—'}</span>`;
+
+    const cobradoBadge=f.cobradoPagado
+      ?`<span class="badge bg-green">Pagado ${f.fechaPago?fmt(f.fechaPago):''}</span>`
+      :(cs==='pendiente_saldo'?`<span class="badge bg-amber">Pendiente</span>`:'—');
+
+    const canEdit=currentUser.canEdit;
+    const showBtn=canEdit&&(f.estado==='entregada'||f.estado==='en_ruta'||f.estado==='no_entregada'||cs==='pendiente_saldo'||cs==='entregada_conforme');
+
+    rows.push(`<tr>
+      <td><span style="font-family:var(--mono);color:var(--gold);">#${f.num}</span></td>
+      <td style="font-size:12px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${f.cliente}">${f.cliente}</td>
+      <td style="font-size:11px;color:var(--text2);">${prodList||'—'}</td>
+      <td style="font-family:var(--mono);color:var(--green);">${monto?'RD$'+monto.toLocaleString():'—'}</td>
+      <td><span class="chip">#${lote.numero}</span></td>
+      <td style="font-size:12px;">${lote.chofer}</td>
+      <td style="font-size:11px;color:var(--text3);">${fmt(lote.fecha)}</td>
+      <td>${estadoBadge}</td>
+      <td style="font-size:12px;color:${f.contadoResponsable?'var(--amber)':'var(--text3)'};">${f.contadoResponsable||'—'}</td>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--amber);">${f.contadoMontoPend&&!f.cobradoPagado?'RD$'+Number(f.contadoMontoPend).toLocaleString():'—'}</td>
+      <td>${cobradoBadge}</td>
+      <td style="font-size:12px;color:${f.cobrosReceptor?'var(--green)':'var(--text3)'};">${f.cobrosReceptor?f.cobrosReceptor+' <span style="font-size:10px;color:var(--text3);">'+( f.fechaTransfer||'')+'</span>':'—'}</td>
+      <td>${showBtn?`<button class="btn btn-xs btn-blue" onclick="abrirEstadoContado('${lote.id}','${f.id}')">Gestionar</button>`:''}
+      </td>
+    </tr>`);
+  }));
+  tbody.innerHTML=rows.length?rows.join(''):'<tr><td colspan="13"><div class="empty">No hay facturas al contado en esta categoría</div></td></tr>';
+}
+
+function filterContado(f,el){
+  contadoFilter=f;
+  document.querySelectorAll('#page-contado .tab').forEach(t=>t.classList.remove('active'));
+  el?.classList.add('active');
+  renderContado();
+}
+
+// ════════════════════════════════════════
+// GESTIÓN ESTADO CONTADO
+// ════════════════════════════════════════
+let _mecLoteId=null, _mecFactId=null;
+
+function abrirEstadoContado(loteId, factId){
+  const lote=DB.lotes.find(l=>l.id===loteId);
+  if(!lote) return;
+  const f=lote.facturas.find(ff=>ff.id===factId);
+  if(!f) return;
+  _mecLoteId=loteId; _mecFactId=factId;
+
+  const monto=sumMonto(f.items||[]);
+  document.getElementById('mec-title').textContent='Gestionar factura #'+f.num+' al contado';
+  document.getElementById('mec-info').innerHTML=`
+    <div style="display:flex;gap:14px;flex-wrap:wrap;">
+      <div><div style="font-size:10px;color:var(--text3);">Cliente</div><div style="font-weight:600;">${f.cliente}</div></div>
+      <div><div style="font-size:10px;color:var(--text3);">Monto</div><div style="font-family:var(--mono);font-weight:600;color:var(--green);">RD$${monto.toLocaleString()}</div></div>
+      <div><div style="font-size:10px;color:var(--text3);">Lote</div><div style="font-family:var(--mono);">#${lote.numero}</div></div>
+      <div><div style="font-size:10px;color:var(--text3);">Chofer</div><div>${lote.chofer}</div></div>
+    </div>`;
+
+  const cs=f.contadoEstado||f.estado;
+  document.getElementById('mec-estado').value=cs==='pendiente_saldo'?'pendiente_saldo':cs==='no_entregada'?'no_entregada':'entregada_conforme';
+  document.getElementById('mec-responsable').value=f.contadoResponsable||'';
+  document.getElementById('mec-monto-pend').value=f.contadoMontoPend||monto||'';
+  document.getElementById('mec-obs').value=f.contadoObs||'';
+  document.getElementById('mec-cobrado').value=f.cobradoPagado?'si':'no';
+  document.getElementById('mec-fecha-pago').value=f.fechaPago||today();
+  toggleMecResponsable();
+  document.getElementById('mec-fecha-pago-wrap').style.display=f.cobradoPagado?'block':'none';
+
+  if(f.contadoResponsable){
+    document.getElementById('mec-pago-info').textContent='Responsable: '+f.contadoResponsable+(f.contadoObs?' — '+f.contadoObs:'');
+    document.getElementById('mec-pago-wrap').style.display='block';
+  }
+  openModal('moEstadoContado');
+}
+
+function toggleMecResponsable(){
+  const val=document.getElementById('mec-estado').value;
+  const wrap=document.getElementById('mec-responsable-wrap');
+  wrap.style.display=val==='pendiente_saldo'?'block':'none';
+  if(val!=='pendiente_saldo') document.getElementById('mec-pago-wrap').style.display='none';
+  document.getElementById('mec-cobrado').onchange=()=>{
+    const isSi=document.getElementById('mec-cobrado').value==='si';
+    document.getElementById('mec-fecha-pago-wrap').style.display=isSi?'block':'none';
+  };
+}
+
+function guardarEstadoContado(){
+  const lote=DB.lotes.find(l=>l.id===_mecLoteId);
+  if(!lote) return;
+  const f=lote.facturas.find(ff=>ff.id===_mecFactId);
+  if(!f) return;
+
+  const estado=document.getElementById('mec-estado').value;
+  f.contadoEstado=estado;
+
+  if(estado==='entregada_conforme'){
+    f.estado='entregada'; f.fechaEntrega=f.fechaEntrega||today();
+    f.contadoResponsable=''; f.contadoMontoPend=''; f.contadoObs='';
+  } else if(estado==='no_entregada'){
+    f.estado='no_entregada';
+    f.contadoResponsable=''; f.contadoMontoPend=''; f.contadoObs='';
+  } else if(estado==='pendiente_saldo'){
+    const resp=document.getElementById('mec-responsable').value.trim();
+    if(!resp){ toast('El nombre del responsable es requerido','err'); return; }
+    f.estado='entregada'; f.fechaEntrega=f.fechaEntrega||today();
+    f.contadoResponsable=resp;
+    f.contadoMontoPend=document.getElementById('mec-monto-pend').value||'';
+    f.contadoObs=document.getElementById('mec-obs').value||'';
+    // Registrar pago si se marcó cobrado
+    const cobrado=document.getElementById('mec-cobrado').value==='si';
+    if(cobrado){
+      f.cobradoPagado=true;
+      f.fechaPago=document.getElementById('mec-fecha-pago').value||today();
+      f.contadoMontoPend='';
+    } else {
+      f.cobradoPagado=false;
+    }
+  }
+
+  closeModal('moEstadoContado');
+  saveDB(); renderContado(); updateBadges();
+  toast('Estado de factura #'+f.num+' actualizado','ok');
+}
+
+function abrirCobros(){
+  const pend=getContadoPendTransf();
+  if(!pend.length){ toast('No hay facturas al contado entregadas pendientes de transferir'); return; }
+  let html=`<div class="alert al-amber">${pend.length} factura(s) listas para transferir</div>`;
+  html+=pend.map(f=>{
+    const items=f.items||[];
+    return `<div style="padding:8px 0;border-bottom:.5px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+        <span style="font-family:var(--mono);font-size:12px;color:var(--gold);">#${f.num}</span>
+        <span style="font-size:12px;font-family:var(--mono);color:var(--green);">RD$${sumMonto(items).toLocaleString()}</span>
+        <span class="chip">#${f.loteNum}</span>
+      </div>
+      <div style="font-size:12px;">${f.cliente}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('cobros-list').innerHTML=html;
+  DB._pendCobros=pend;
+  document.getElementById('cobros-receptor').value='';
+  document.getElementById('cobros-obs').value='';
+  openModal('moCobros');
+}
+
+function confirmarCobros(){
+  const receptor=document.getElementById('cobros-receptor').value.trim();
+  if(!receptor){ toast('Indica quién recibe en cobros','err'); return; }
+  const ts=new Date().toLocaleString('es-DO');
+  (DB._pendCobros||[]).forEach(pf=>{
+    const lote=DB.lotes.find(l=>l.id===pf.loteId);
+    if(lote){ const f=lote.facturas.find(f=>f.id===pf.id); if(f){ f.transferidaCobros=true; f.cobrosReceptor=receptor; f.fechaTransfer=ts; } }
+  });
+  closeModal('moCobros');
+  saveDB(); updateBadges(); renderContado();
+  toast('Transferencia confirmada. Receptor: '+receptor,'ok');
+}
+
+// ════════════════════════════════════════
+// INCIDENCIAS
+// ════════════════════════════════════════
+function guardarIncidencia(){
+  const tipo=document.getElementById('inc-tipo').value;
+  const lote=document.getElementById('inc-lote').value;
+  const cli=document.getElementById('inc-cli').value;
+  const desc=document.getElementById('inc-desc').value.trim();
+  const rep=document.getElementById('inc-rep').value;
+  if(!desc){ toast('La descripción es requerida','err'); return; }
+  DB.incidencias.unshift({ id:uid(), fecha:today(), tipo, lote, cliente:cli, repartidor:rep, desc, usuario:currentUser.name });
+  closeModal('moInc');
+  ['inc-lote','inc-cli','inc-desc'].forEach(x=>document.getElementById(x).value='');
+  saveDB();
+  toast('Incidencia registrada','ok');
+  if(document.getElementById('page-incidencias').classList.contains('active')) renderIncidencias();
+  renderDashboard();
+}
+
+function renderIncidencias(){
+  const tbody=document.getElementById('inc-tbody');
+  if(!DB.incidencias.length){ tbody.innerHTML='<tr><td colspan="7"><div class="empty">Sin incidencias</div></td></tr>'; return; }
+  const tipoBadge=t=>t.includes('Faltante')||t.includes('Discrepancia')?`<span class="badge bg-red">${t}</span>`:t.includes('no entregada')?`<span class="badge bg-amber">${t}</span>`:`<span class="badge bg-gray">${t}</span>`;
+  tbody.innerHTML=DB.incidencias.map(i=>`<tr>
+    <td style="font-family:var(--mono);font-size:11px;color:var(--text3);">${fmt(i.fecha)}</td>
+    <td>${tipoBadge(i.tipo)}</td>
+    <td><span class="chip">#${i.lote||'—'}</span></td>
+    <td style="font-size:12px;">${i.cliente||'—'}</td>
+    <td style="font-size:12px;color:var(--text2);">${i.repartidor||'—'}</td>
+    <td style="font-size:12px;color:var(--text2);">${i.desc}</td>
+    <td style="font-size:11px;color:var(--text3);">${i.usuario||'—'}</td>
+  </tr>`).join('');
+}
+
+// ════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════
+function renderDashboard(){
+  const hoy=today();
+  const lotesHoy=DB.lotes.filter(l=>l.fecha===hoy);
+  const enRuta=lotesHoy.filter(l=>l.estado==='en_ruta').length;
+  const contPend=getContadoPendTransf();
+  const pendSaldo=DB.lotes.reduce((a,l)=>a+l.facturas.filter(f=>f.pago==='CONTADO'&&f.contadoEstado==='pendiente_saldo'&&!f.cobradoPagado).length,0);
+  const incHoy=DB.incidencias.filter(i=>i.fecha===hoy).length;
+
+  document.getElementById('dash-metrics').innerHTML=`
+    <div class="m-card"><div class="m-label">Pendientes</div><div class="m-val amber">${DB.pendientes.length}</div><div class="m-sub">Facturas sin despachar</div></div>
+    <div class="m-card"><div class="m-label">Lotes hoy</div><div class="m-val gold">${lotesHoy.length}</div><div class="m-sub">${enRuta} en ruta ahora</div></div>
+    <div class="m-card"><div class="m-label">Contado sin transferir</div><div class="m-val ${contPend.length?'red':'green'}">${contPend.length}</div><div class="m-sub">${pendSaldo?pendSaldo+' pend. saldo':''}&nbsp;</div></div>
+    <div class="m-card"><div class="m-label">Incidencias hoy</div><div class="m-val ${incHoy?'amber':'green'}">${incHoy}</div><div class="m-sub">Registradas</div></div>`;
+
+  const dl=document.getElementById('dash-lotes');
+  dl.innerHTML=lotesHoy.length?lotesHoy.map(l=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:.5px solid var(--border);">
+      <div style="display:flex;align-items:center;gap:9px;">
+        <span style="font-family:var(--mono);font-size:13px;color:var(--gold);">#${l.numero}</span>
+        <span>${l.chofer}</span>
+        ${statusBadge(l.estado)}
+      </div>
+      <span style="font-size:11px;color:var(--text3);">${l.facturas.length} fact.</span>
+    </div>`).join(''):'<div class="empty">No hay lotes hoy</div>';
+
+  const dc=document.getElementById('dash-contado');
+  dc.innerHTML=contPend.length?
+    `<div class="alert al-amber">${contPend.length} factura(s) al contado pendientes</div>`
+    +contPend.slice(0,3).map(f=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:.5px solid var(--border);"><span style="font-size:11px;font-family:var(--mono);color:var(--text2);">#${f.num}</span><span style="font-size:12px;flex:1;margin:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.cliente}</span><span style="font-size:12px;font-family:var(--mono);color:var(--green);">RD$${sumMonto(f.items||[]).toLocaleString()}</span></div>`).join('')
+    +`<button class="btn btn-green" style="margin-top:9px;width:100%;justify-content:center;" onclick="abrirCobros()">Transferir a cobros →</button>`
+    :'<div class="empty">Todo al día ✓</div>';
+
+  const di=document.getElementById('dash-incs');
+  di.innerHTML=DB.incidencias.length?DB.incidencias.slice(0,3).map(i=>`
+    <div style="display:flex;gap:9px;padding:6px 0;border-bottom:.5px solid var(--border);">
+      <span style="font-size:11px;font-family:var(--mono);color:var(--text3);min-width:70px;">${fmt(i.fecha)}</span>
+      <div><div style="font-size:12px;font-weight:500;color:var(--amber);">${i.tipo}</div><div style="font-size:11px;color:var(--text2);">${i.desc}</div></div>
+    </div>`).join(''):'<div class="empty">Sin incidencias</div>';
+}
+
+// ════════════════════════════════════════
+// REPORTES
+// ════════════════════════════════════════
+function setupReportes(){
+  document.getElementById('rpt-d').value=new Date(Date.now()-7*86400000).toISOString().split('T')[0];
+  document.getElementById('rpt-h').value=today();
+  genReporte();
+}
+
+function genReporte(){
+  const desde=document.getElementById('rpt-d').value;
+  const hasta=document.getElementById('rpt-h').value;
+  const choferF=document.getElementById('rpt-c').value;
+  const lotes=DB.lotes.filter(l=>l.fecha>=desde&&l.fecha<=hasta&&(!choferF||l.chofer===choferF));
+  const totalF=lotes.reduce((a,l)=>a+l.facturas.length,0);
+  const ent=lotes.reduce((a,l)=>a+l.facturas.filter(f=>f.estado==='entregada').length,0);
+  const noEnt=lotes.reduce((a,l)=>a+l.facturas.filter(f=>f.estado==='no_entregada').length,0);
+  const contadoT=lotes.reduce((a,l)=>a+l.facturas.filter(f=>f.pago==='CONTADO').reduce((b,f)=>b+sumMonto(f.items||[]),0),0);
+  const contadoTr=lotes.reduce((a,l)=>a+l.facturas.filter(f=>f.pago==='CONTADO'&&f.transferidaCobros).reduce((b,f)=>b+sumMonto(f.items||[]),0),0);
+  const incs=DB.incidencias.filter(i=>i.fecha>=desde&&i.fecha<=hasta);
+  const tasa=totalF?Math.round(ent/totalF*100):0;
+
+  document.getElementById('rpt-res').innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px;">
+      <div class="m-card"><div class="m-label">Lotes</div><div class="m-val gold">${lotes.length}</div></div>
+      <div class="m-card"><div class="m-label">Tasa entrega</div><div class="m-val ${tasa>=90?'green':tasa>=70?'amber':'red'}">${tasa}%</div><div class="m-sub">${ent}/${totalF}</div></div>
+      <div class="m-card"><div class="m-label">No entregadas</div><div class="m-val ${noEnt?'red':'green'}">${noEnt}</div></div>
+      <div class="m-card"><div class="m-label">Incidencias</div><div class="m-val ${incs.length?'amber':'green'}">${incs.length}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px;">
+      <div class="panel"><div class="panel-hdr"><span class="panel-title">Facturas al contado</span></div><div class="panel-body">
+        <div style="display:flex;justify-content:space-between;margin-bottom:7px;"><span style="color:var(--text3);">Total cobrado</span><span style="font-family:var(--mono);color:var(--green);">RD$${contadoT.toLocaleString()}</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:7px;"><span style="color:var(--text3);">Transferido</span><span style="font-family:var(--mono);color:var(--blue);">RD$${contadoTr.toLocaleString()}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:var(--text3);">Pendiente</span><span style="font-family:var(--mono);color:${(contadoT-contadoTr)?'var(--red)':'var(--text3)'};">RD$${(contadoT-contadoTr).toLocaleString()}</span></div>
+      </div></div>
+      <div class="panel"><div class="panel-hdr"><span class="panel-title">Incidencias</span></div><div class="panel-body">
+        ${incs.length?incs.map(i=>`<div style="padding:5px 0;border-bottom:.5px solid var(--border);"><div style="font-size:12px;font-weight:500;color:var(--amber);">${i.tipo}</div><div style="font-size:11px;color:var(--text3);">${fmt(i.fecha)} · ${i.repartidor||'—'}</div></div>`).join(''):'<div class="empty" style="padding:14px 0;">Sin incidencias ✓</div>'}
+      </div></div>
+    </div>
+    <div class="panel"><div class="panel-hdr"><span class="panel-title">Detalle por lote</span></div><div class="panel-body"><div class="tw"><table>
+      <thead><tr><th>Lote</th><th>Fecha</th><th>Chofer</th><th>Vehículo</th><th>Facturas</th><th>Entregadas</th><th>No entregadas</th><th>Contado RD$</th><th>Estado</th></tr></thead>
+      <tbody>${lotes.map(l=>{
+        const e2=l.facturas.filter(f=>f.estado==='entregada').length;
+        const ne=l.facturas.filter(f=>f.estado==='no_entregada').length;
+        const ct=l.facturas.filter(f=>f.pago==='CONTADO').reduce((a,f)=>a+sumMonto(f.items||[]),0);
+        return `<tr><td><span style="font-family:var(--mono);color:var(--gold);">#${l.numero}</span></td><td>${fmt(l.fecha)}</td><td>${l.chofer}</td><td style="font-size:12px;color:var(--text2);">${l.vehiculo}</td><td style="text-align:center;">${l.facturas.length}</td><td style="color:var(--green);">${e2}</td><td style="color:${ne?'var(--red)':'var(--text3)'};">${ne}</td><td style="font-family:var(--mono);color:var(--green);">RD$${ct.toLocaleString()}</td><td>${statusBadge(l.estado)}</td></tr>`;
+      }).join('')||'<tr><td colspan="9"><div class="empty">Sin lotes en el período</div></td></tr>'}</tbody>
+    </table></div></div></div>`;
+}
+
+function exportCSV(){
+  const rows=[['Lote','Fecha','Chofer','Vehículo','#Factura','Cliente','Pago','Zona','Producto','Cantidad','Monto','Estado factura','Cobros Receptor','Fecha Transfer','Creado por']];
+  DB.lotes.forEach(l=>l.facturas.forEach(f=>{
+    const items=f.items||[];
+    if(items.length){
+      items.forEach(item=>{
+        rows.push([l.numero,l.fecha,l.chofer,l.vehiculo,f.num,f.cliente,f.pago,f.zona||'',item.producto,item.cant,item.monto||0,f.estado,f.cobrosReceptor||'',f.fechaTransfer||'',l.creadoPor||'']);
+      });
+    } else {
+      rows.push([l.numero,l.fecha,l.chofer,l.vehiculo,f.num,f.cliente,f.pago,f.zona||'','','','',f.estado,f.cobrosReceptor||'',f.fechaTransfer||'',l.creadoPor||'']);
+    }
+  }));
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='cpc_'+today()+'.csv'; a.click();
+}
+
+// ════════════════════════════════════════
+// IMPRESIÓN DE PENDIENTES CON FILTRO
+// ════════════════════════════════════════
+function getProdutosSugeridos(){
+  const prods=new Set();
+  DB.pendientes.forEach(p=>(p.items||[]).forEach(i=>{ if(i.producto) prods.add(i.producto); }));
+  return [...prods].sort();
+}
+
+function abrirImprimir(){
+  document.getElementById('print-filtro').value='';
+  // Chips de productos sugeridos
+  const sugeridos=getProdutosSugeridos();
+  document.getElementById('print-chips').innerHTML=sugeridos.map(p=>
+    `<span class="chip" style="cursor:pointer;" onclick="document.getElementById('print-filtro').value='${p.replace(/'/g,"\\'")}';actualizarPreviewImpresion()">${p}</span>`
+  ).join('');
+  actualizarPreviewImpresion();
+  openModal('moPrint');
+}
+
+function getFiltradas(){
+  const filtro=document.getElementById('print-filtro').value.trim().toLowerCase();
+  if(!filtro) return DB.pendientes;
+  return DB.pendientes.filter(p=>(p.items||[]).some(i=>i.producto.toLowerCase().includes(filtro)));
+}
+
+function actualizarPreviewImpresion(){
+  const filtradas=getFiltradas();
+  const el=document.getElementById('print-preview');
+  if(!filtradas.length){
+    el.innerHTML='<span style="color:var(--text3);">Ninguna factura coincide con ese filtro.</span>';
+    return;
+  }
+  const totalItems=filtradas.reduce((a,p)=>a+sumCant(p.items||[]),0);
+  el.innerHTML=`<span style="color:var(--green);font-weight:600;">${filtradas.length}</span> factura(s) · <span style="color:var(--gold);">${totalItems}</span> ítems en total`;
+}
+
+function ejecutarImpresion(){
+  const filtradas=getFiltradas();
+  if(!filtradas.length){ toast('No hay facturas con ese filtro','warn'); return; }
+  const filtro=document.getElementById('print-filtro').value.trim();
+
+  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+  <title>Facturas Pendientes — CPC</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'IBM Plex Sans',Arial,sans-serif;font-size:12px;color:#111;padding:20px;}
+    h1{font-size:16px;font-weight:700;margin-bottom:2px;}
+    .sub{font-size:11px;color:#666;margin-bottom:16px;}
+    table{width:100%;border-collapse:collapse;font-size:11px;}
+    th{background:#f5f0e8;font-weight:700;padding:6px 8px;border:1px solid #ddd;text-align:left;font-size:10px;text-transform:uppercase;}
+    td{padding:5px 8px;border:1px solid #e5e5e5;vertical-align:top;}
+    .num{font-family:monospace;font-weight:600;color:#7A5A10;}
+    .gold{color:#8A6218;font-weight:600;}
+    .items-list{font-size:10px;color:#444;line-height:1.6;}
+    .badge-cont{background:#FEF3CD;border:1px solid #E8A030;border-radius:3px;padding:1px 5px;font-size:10px;font-weight:600;}
+    .badge-cred{background:#f0f0f0;border:1px solid #ccc;border-radius:3px;padding:1px 5px;font-size:10px;}
+    .badge-cons{background:#dbeeff;border:1px solid #5B9BD5;border-radius:3px;padding:1px 5px;font-size:10px;}
+    .total-row{background:#f9f6f0;font-weight:600;}
+    @media print{body{padding:10px;}}
+  </style></head><body>
+  <h1>Cervecería Punta Cana — Facturas Pendientes de Despacho</h1>
+  <div class="sub">Generado: ${new Date().toLocaleString('es-DO')} · Usuario: ${currentUser.name}${filtro?' · Filtro: '+filtro:' · Todas las facturas'}</div>
+  <table>
+    <thead><tr><th>#Factura</th><th>Cliente</th><th>Pago</th><th>Zona</th><th>Productos / Ítems</th><th>Total cant.</th><th>Total RD$</th><th>Días pend.</th></tr></thead>
+    <tbody>
+    ${filtradas.map(p=>{
+      const items=p.items||[];
+      const itemsFiltrados=filtro?items.filter(i=>i.producto.toLowerCase().includes(filtro.toLowerCase())):items;
+      const totalC=filtro?itemsFiltrados.reduce((a,i)=>a+(i.cant||0),0):sumCant(items);
+      const totalM=filtro?itemsFiltrados.reduce((a,i)=>a+(i.monto||0),0):sumMonto(items);
+      const dias=daysDiff(p.fechaIngreso);
+      const pBadge=p.pago==='CONTADO'?'<span class="badge-cont">CONTADO</span>':p.pago==='CREDITO'?'<span class="badge-cred">CRÉDITO</span>':'<span class="badge-cons">CONSIG.</span>';
+      return `<tr>
+        <td><span class="num">#${p.num}</span></td>
+        <td>${p.cliente}</td>
+        <td>${pBadge}</td>
+        <td>${p.zona||'—'}</td>
+        <td><div class="items-list">${itemsFiltrados.map(i=>`· ${i.producto} ×${i.cant}${i.monto?' — RD$'+i.monto.toLocaleString():''}`).join('<br>')}</div></td>
+        <td style="text-align:center;font-weight:600;">${totalC}</td>
+        <td style="font-family:monospace;">${totalM?'RD$'+totalM.toLocaleString():'—'}</td>
+        <td style="text-align:center;color:${dias>1?'#c0392b':'#8A6218'};">${dias}d${p.motivo?' ('+p.motivo+')':''}</td>
+      </tr>`;
+    }).join('')}
+    </tbody>
+    <tfoot>
+      <tr class="total-row">
+        <td colspan="4">TOTAL</td>
+        <td>${filtradas.length} factura(s)</td>
+        <td style="text-align:center;">${filtradas.reduce((a,p)=>{const items=filtro?(p.items||[]).filter(i=>i.producto.toLowerCase().includes(filtro.toLowerCase())):p.items||[];return a+sumCant(items);},0)}</td>
+        <td style="font-family:monospace;">RD$${filtradas.reduce((a,p)=>{const items=filtro?(p.items||[]).filter(i=>i.producto.toLowerCase().includes(filtro.toLowerCase())):p.items||[];return a+sumMonto(items);},0).toLocaleString()}</td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+  <div style="margin-top:40px;display:flex;justify-content:space-between;">
+    <div style="border-top:1px solid #999;width:200px;padding-top:6px;font-size:11px;text-align:center;">Preparado por</div>
+    <div style="border-top:1px solid #999;width:200px;padding-top:6px;font-size:11px;text-align:center;">Recibido por</div>
+  </div>
+  </body></html>`;
+
+  const w=window.open('','_blank','width=900,height=700');
+  w.document.write(html);
+  w.document.close();
+  w.onload=()=>{ w.focus(); w.print(); };
+  closeModal('moPrint');
+}
+
+// ════════════════════════════════════════
+// DATOS DE MUESTRA
+// ════════════════════════════════════════
+function loadSampleData(){
+  DB.pendientes=[
+    { id:uid(), num:'23268', cliente:'ANDRES DURAN SUPER SHOP SRL', pago:'CONTADO', zona:'Macao', fechaIngreso:today(), motivo:'', items:[{id:uid(),producto:'LAT. RUBIA 355ML',cant:2,monto:1400}] },
+    { id:uid(), num:'793',   cliente:'AMBER CONCESSIONS SA', pago:'CREDITO', zona:'Bávaro', fechaIngreso:today(), motivo:'', items:[{id:uid(),producto:'LAT. RUBIA 355ML',cant:200,monto:0}] },
+    { id:uid(), num:'23277', cliente:'MACAO ALTO RESORTS SRL', pago:'CREDITO', zona:'Macao', fechaIngreso:today(), motivo:'', items:[{id:uid(),producto:'KEG LIGERA 60L',cant:20,monto:0},{id:uid(),producto:'LAT. LIGHT 355ML',cant:50,monto:0}] },
+    { id:uid(), num:'68104', cliente:'COLMADO JOEL / YOEL ANTONIO', pago:'CONTADO', zona:'Bávaro', fechaIngreso:today(), motivo:'', items:[{id:uid(),producto:'BOT. RUBIA 330ML',cant:1,monto:700}] },
+    { id:uid(), num:'23264', cliente:'CP CATERINGO AM CHEFS / THE ESENE', pago:'CONTADO', zona:'Cap Cana', fechaIngreso:new Date(Date.now()-86400000).toISOString().split('T')[0], motivo:'Cliente ausente', items:[{id:uid(),producto:'BOT. AMBER 330ML',cant:2,monto:1700}] },
+    { id:uid(), num:'23261', cliente:'JAUBERT ISA CATERING SERVICES SRL', pago:'CREDITO', zona:'Cap Cana', fechaIngreso:today(), motivo:'', items:[{id:uid(),producto:'KEG RUBIA 60L',cant:12,monto:0},{id:uid(),producto:'LAT. LIGHT 355ML',cant:24,monto:0}] },
+  ];
+  DB.lotes=[{
+    id:uid(), numero:3360, fecha:today(), chofer:'Miguel Almonte', ayudante:'Wilmin', vehiculo:'Ficha 001', ruta:'/01-03/PC', estado:'entregado', creadoPor:'Encargado',
+    facturas:[
+      { id:uid(), num:'68084', cliente:'JOSE SALAZAR / SWEET HOME', pago:'CONTADO', zona:'Bávaro', items:[{id:uid(),producto:'BOT. AMBER 330ML',cant:1,monto:850}], estado:'entregada', fechaEntrega:today(), transferidaCobros:false },
+      { id:uid(), num:'S15620', cliente:'CARIBBEAN SAONA SRL', pago:'A CONSIGNACION', zona:'Bávaro', items:[{id:uid(),producto:'Co2',cant:1,monto:0}], estado:'entregada', fechaEntrega:today(), transferidaCobros:false },
+      { id:uid(), num:'23232', cliente:'CARIBBEAN SAONA SRL', pago:'CREDITO', zona:'Bávaro', items:[{id:uid(),producto:'KEG LIGERA 60L',cant:16,monto:0}], estado:'entregada', fechaEntrega:today() },
+      { id:uid(), num:'68095', cliente:'COLMADO EL FOGON', pago:'CONTADO', zona:'Bávaro', items:[{id:uid(),producto:'BOT. AMBER 330ML',cant:1,monto:850}], estado:'entregada', fechaEntrega:today(), transferidaCobros:false },
+      { id:uid(), num:'23191', cliente:'DIOVEL / SHISH KEBAB', pago:'CONTADO', zona:'Cap Cana', items:[{id:uid(),producto:'BOT. AMBER 330ML',cant:2,monto:1700},{id:uid(),producto:'LAT. RUBIA 355ML',cant:6,monto:1200}], estado:'entregada', fechaEntrega:today(), transferidaCobros:false },
+    ]
+  }];
+  DB.nextLote=3361;
+  DB.incidencias=[
+    { id:uid(), fecha:new Date(Date.now()-86400000).toISOString().split('T')[0], tipo:'Factura no entregada — cliente ausente', lote:'3359', cliente:'CP CATERINGO AM CHEFS', repartidor:'Jose Corniel', desc:'Cliente no estaba al momento de la entrega. Factura #23264 devuelta.', usuario:'Encargado' }
+  ];
+  // Registrar todos los números
+  DB.pendientes.forEach(p=>registrarNumero(p.num));
+  DB.lotes.forEach(l=>l.facturas.forEach(f=>registrarNumero(f.num)));
+  saveDB();
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+async function init(){
+  buildLogin();
+
+  // Mostrar estado de carga en la pantalla de login
+  const loginBox = document.querySelector('.login-box');
+  const loadingDiv = document.createElement('div');
+  loadingDiv.id = 'gs-loading';
+  loadingDiv.style.cssText = 'margin-top:14px;padding:9px 13px;background:var(--surface2);border-radius:var(--r);font-size:12px;color:var(--text3);text-align:center;border:.5px solid var(--border);';
+  loadingDiv.textContent = '⏳ Conectando con Google Sheets...';
+  loginBox.appendChild(loadingDiv);
+
+  // Cargar desde Sheets (fuente central de verdad)
+  const loaded = await loadFromGS();
+
+  // Si Sheets vacío y no hay caché → datos de muestra
+  if(!loaded || (!DB.lotes.length && !DB.pendientes.length)){
+    const cache = loadLocalCache();
+    if(cache && (cache.lotes?.length || cache.pendientes?.length)){
+      DB = cache;
+    } else {
+      loadSampleData();
+    }
+  }
+
+  // Actualizar mensaje de estado
+  loadingDiv.textContent = syncOnline==='ok'
+    ? '🟢 Conectado a Google Sheets — datos actualizados'
+    : '🔴 Sin conexión — usando datos locales';
+  loadingDiv.style.color = syncOnline==='ok' ? 'var(--green)' : 'var(--red)';
+
+  // Auto-refresco cada 60s para ver cambios de otros usuarios
+  iniciarAutoRefresh();
+
+  // Guardar al cerrar si hay cambios pendientes
+  window.addEventListener('beforeunload', ()=>{
+    if(syncPending){
+      const payload = JSON.stringify({
+        secret: GS_SECRET, action: 'save_all',
+        data: { lotes:DB.lotes, pendientes:DB.pendientes, incidencias:DB.incidencias, inventario:DB.inventario, invMovimientos:DB.invMovimientos }
+      });
+      navigator.sendBeacon(GS_URL, new Blob([payload], {type:'application/json'}));
+    }
+  });
+}
+
+init();
+</script>
+</body>
+</html>
