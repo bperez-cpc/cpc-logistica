@@ -902,39 +902,36 @@ function saveDB(){
 async function loadFromGS(){
   setSyncStatus('loading', 'Cargando desde Google Sheets...');
   try {
-    const res = await fetch(GS_URL + '?action=read_all&secret=' + GS_SECRET);
-    const json = await res.json();
+    const url = GS_URL + '?action=read_all&secret=' + GS_SECRET;
+    const res = await fetch(url, { redirect: 'follow' });
+    const text = await res.text();
+    const json = JSON.parse(text);
 
     if(!json.ok) throw new Error(json.error || 'Error al leer Sheets');
 
-    // Reconstruir DB desde las tablas planas de Sheets
     const dbFromSheets = rebuildDBFromSheets(json);
-
-    // Comparar timestamp con caché local
-    // Si Sheets tiene datos más recientes (o caché vacía), usar Sheets
     const localCache = loadLocalCache();
     if(localCache && localCache._lastSync && dbFromSheets._lastSync){
       if(localCache._lastSync > dbFromSheets._lastSync){
-        // Caché local más reciente — subir a Sheets
         DB = localCache;
         saveLocalCache();
         setSyncStatus('pending', 'Subiendo cambios locales...');
         await syncToGS();
-        return;
+        return true;
       }
     }
 
-    // Usar datos de Sheets como fuente principal
     DB = dbFromSheets;
     saveLocalCache();
-    setSyncStatus('ok', 'Cargado desde Sheets ' + new Date().toLocaleTimeString('es-DO'));
+    setSyncStatus('ok', 'Cargado ' + new Date().toLocaleTimeString('es-DO'));
     return true;
 
   } catch(err){
+    console.error('loadFromGS error:', err.message);
     setSyncStatus('error', 'Sin conexión — usando caché local');
     const cache = loadLocalCache();
     if(cache){ DB = cache; return true; }
-    return false; // sin datos en ningún lado
+    return false;
   }
 }
 
@@ -1081,29 +1078,33 @@ async function syncToGS(){
   DB._lastSync = new Date().toISOString();
   saveLocalCache();
   try {
+    const payload = JSON.stringify({
+      secret: GS_SECRET,
+      action: 'save_all',
+      data: {
+        lotes:          DB.lotes,
+        pendientes:     DB.pendientes,
+        incidencias:    DB.incidencias,
+        inventario:     DB.inventario,
+        invMovimientos: DB.invMovimientos
+      }
+    });
     const res = await fetch(GS_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        secret: GS_SECRET,
-        action: 'save_all',
-        data: {
-          lotes:          DB.lotes,
-          pendientes:     DB.pendientes,
-          incidencias:    DB.incidencias,
-          inventario:     DB.inventario,
-          invMovimientos: DB.invMovimientos
-        }
-      })
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: payload
     });
-    const json = await res.json();
+    const text = await res.text();
+    const json = JSON.parse(text);
     if(json.ok){
       syncPending = false;
       setSyncStatus('ok', 'Guardado ' + new Date().toLocaleTimeString('es-DO'));
     } else {
-      setSyncStatus('error', 'Error Sheets: ' + (json.error||'desconocido'));
+      setSyncStatus('error', 'Error: ' + (json.error||'desconocido'));
     }
   } catch(err){
+    console.error('syncToGS error:', err.message);
     setSyncStatus('error', 'Sin conexión — caché local activo');
   }
 }
